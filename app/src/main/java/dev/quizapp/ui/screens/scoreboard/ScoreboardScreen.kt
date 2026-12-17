@@ -47,8 +47,8 @@ import androidx.navigation.NavController
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.ui.components.ConfirmDialog
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.utils.QuizOptions
 import dev.quizapp.viewmodel.ScoreboardViewModel
+import dev.quizapp.domain.GameMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +60,7 @@ fun ScoreboardScreen(
     var showDeleteAllDialog by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
 
-    val modes = listOf(QuizOptions.FILTER_ALL, "Singleplayer", "Multiplayer")
+    val modes = listOf<GameMode?>(null) + GameMode.entries
 
     Scaffold(
         topBar = {
@@ -99,7 +99,7 @@ fun ScoreboardScreen(
                     FilterChip(
                         selected = state.selectedMode == mode,
                         onClick = { viewModel.loadScores(mode) },
-                        label = { Text(mode) }
+                        label = { Text(mode?.label ?: "Alle") }
                     )
                 }
             }
@@ -153,7 +153,7 @@ private fun ScoreItem(score: ScoreEntity, onDelete: () -> Unit, onClick: () -> U
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Score: ${score.score}", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
-                    Text(score.mode, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(score.mode.label, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(score.date, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

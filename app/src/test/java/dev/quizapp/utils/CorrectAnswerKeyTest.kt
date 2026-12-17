@@ -3,13 +3,14 @@ package dev.quizapp.utils
 import dev.quizapp.data.local.entity.QuestionEntity
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import dev.quizapp.domain.Difficulty
 
 class CorrectAnswerKeyTest {
 
     private fun question(correctAnswer: String) = QuestionEntity(
         question = "What is the capital of Germany?",
         optionA = "Munich", optionB = "Berlin", optionC = "Hamburg", optionD = "Frankfurt",
-        correctAnswer = correctAnswer, category = "Geography", difficulty = "Easy"
+        correctAnswer = correctAnswer, category = "Geography", difficulty = Difficulty.EASY
     )
 
     @Test

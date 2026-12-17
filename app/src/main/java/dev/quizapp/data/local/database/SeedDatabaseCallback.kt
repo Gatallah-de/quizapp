@@ -33,7 +33,7 @@ object SeedDatabaseCallback : RoomDatabase.Callback() {
                 put("optionD", q.optionD)
                 put("correctAnswer", q.correctAnswer)
                 put("category", q.category)
-                put("difficulty", q.difficulty)
+                put("difficulty", q.difficulty.storageValue)
             })
         }
     }

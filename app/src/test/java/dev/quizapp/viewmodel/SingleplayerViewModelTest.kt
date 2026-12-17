@@ -21,6 +21,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import dev.quizapp.domain.Difficulty
+import dev.quizapp.domain.GameMode
 
 class SingleplayerViewModelTest {
 
@@ -46,17 +48,17 @@ class SingleplayerViewModelTest {
 
     private suspend fun seedQuestions() {
         val math = (1..3).map {
-            testQuestion(question = "Math $it", category = "Math", difficulty = "Easy")
+            testQuestion(question = "Math $it", category = "Math", difficulty = Difficulty.EASY)
         }
         val other = (1..5).map {
-            testQuestion(question = "Other $it", category = "Other", difficulty = "Hard")
+            testQuestion(question = "Other $it", category = "Other", difficulty = Difficulty.HARD)
         }
         questionDao.insertQuestions(math + other)
     }
 
     private suspend fun startTwoQuestionGame() {
         seedQuestions()
-        viewModel.startGame("Alice", "Math", "Easy", 2)
+        viewModel.startGame("Alice", "Math", Difficulty.EASY, 2)
     }
 
     @Test
@@ -71,14 +73,14 @@ class SingleplayerViewModelTest {
     fun `startGame picks matching questions up to the requested count`() = runTest {
         seedQuestions()
 
-        viewModel.startGame("Alice", "Math", "Easy", 2)
+        viewModel.startGame("Alice", "Math", Difficulty.EASY, 2)
 
         val state = viewModel.uiState.value
         assertTrue(state.gameStarted)
         assertFalse(state.isLoading)
         assertEquals("Alice", state.playerName)
         assertEquals(2, state.questions.size)
-        assertTrue(state.questions.all { it.category == "Math" && it.difficulty == "Easy" })
+        assertTrue(state.questions.all { it.category == "Math" && it.difficulty == Difficulty.EASY })
         assertEquals(0, state.currentIndex)
         assertEquals(0, state.score)
     }
@@ -87,7 +89,7 @@ class SingleplayerViewModelTest {
     fun `startGame reports no questions when nothing matches the filter`() = runTest {
         seedQuestions()
 
-        viewModel.startGame("Alice", "Math", "Hard", 4)
+        viewModel.startGame("Alice", "Math", Difficulty.HARD, 4)
 
         val state = viewModel.uiState.value
         assertFalse(state.gameStarted)
@@ -99,7 +101,7 @@ class SingleplayerViewModelTest {
     fun `startGame reports no questions for a zero question count`() = runTest {
         seedQuestions()
 
-        viewModel.startGame("Alice", "Math", "Easy", 0)
+        viewModel.startGame("Alice", "Math", Difficulty.EASY, 0)
 
         val state = viewModel.uiState.value
         assertFalse(state.gameStarted)
@@ -169,7 +171,7 @@ class SingleplayerViewModelTest {
         val score = scoreDao.getAllScores().single()
         assertEquals("Alice", score.playerName)
         assertEquals(1, score.score)
-        assertEquals("Singleplayer", score.mode)
+        assertEquals(GameMode.SINGLEPLAYER, score.mode)
 
         val results = gameResultDao.getResultsByScoreId(score.id)
         assertEquals(2, results.size)
@@ -212,14 +214,14 @@ class SingleplayerViewModelTest {
             GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
-        slowViewModel.startGame("Alice", "Math", "Easy", 1)
+        slowViewModel.startGame("Alice", "Math", Difficulty.EASY, 1)
         advanceUntilIdle()
         slowViewModel.selectAnswer("A")
         slowViewModel.nextQuestion()
         assertTrue(slowViewModel.uiState.value.isFinished)
 
         // Back from the result screen skips reset(); a new round is started directly.
-        slowViewModel.startGame("Bob", "Math", "Easy", 1)
+        slowViewModel.startGame("Bob", "Math", Difficulty.EASY, 1)
 
         val loading = slowViewModel.uiState.value
         assertTrue(loading.isLoading)
@@ -233,7 +235,7 @@ class SingleplayerViewModelTest {
 
     @Test
     fun `startGame with an empty question table reports no questions and does not reseed`() = runTest {
-        viewModel.startGame("Alice", "Alle", "Alle", 5)
+        viewModel.startGame("Alice", null, null, 5)
 
         assertTrue(viewModel.uiState.value.noQuestionsFound)
         assertTrue(questionDao.getAllQuestions().isEmpty())

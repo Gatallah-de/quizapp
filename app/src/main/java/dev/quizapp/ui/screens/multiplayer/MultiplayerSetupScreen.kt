@@ -37,8 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.utils.QuizOptions
 import dev.quizapp.viewmodel.MultiplayerViewModel
+import dev.quizapp.domain.Difficulty
 
 private const val MIN_PLAYERS = 2
 private const val MAX_PLAYERS = 4
@@ -53,12 +53,12 @@ fun MultiplayerSetupScreen(
 
     var playerCount by remember { mutableStateOf(MIN_PLAYERS) }
     val playerNames = remember { List(MAX_PLAYERS) { "" }.toMutableStateList() }
-    var selectedCategory by remember { mutableStateOf(QuizOptions.FILTER_ALL) }
-    var selectedDifficulty by remember { mutableStateOf(QuizOptions.FILTER_ALL) }
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
+    var selectedDifficulty by remember { mutableStateOf<Difficulty?>(null) }
     var questionCount by remember { mutableStateOf("5") }
 
-    val categories = listOf(QuizOptions.FILTER_ALL) + state.categories
-    val difficulties = listOf(QuizOptions.FILTER_ALL) + QuizOptions.difficulties
+    val categories = listOf<String?>(null) + state.categories
+    val difficulties = listOf<Difficulty?>(null) + Difficulty.entries
     val activeNames = playerNames.take(playerCount)
 
     Scaffold(
@@ -104,7 +104,7 @@ fun MultiplayerSetupScreen(
             categories.forEach { cat ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedCategory == cat, onClick = { selectedCategory = cat })
-                    Text(cat)
+                    Text(cat ?: "Alle")
                 }
             }
 
@@ -112,7 +112,7 @@ fun MultiplayerSetupScreen(
             difficulties.forEach { diff ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedDifficulty == diff, onClick = { selectedDifficulty = diff })
-                    Text(diff)
+                    Text(diff?.label ?: "Alle")
                 }
             }
 

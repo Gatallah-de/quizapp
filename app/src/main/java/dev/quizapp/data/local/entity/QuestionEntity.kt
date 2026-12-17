@@ -2,6 +2,7 @@ package dev.quizapp.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import dev.quizapp.domain.Difficulty
 
 /**
  * A single quiz question with four multiple-choice options, persisted in the `questions` table.
@@ -16,7 +17,7 @@ import androidx.room.PrimaryKey
  * @property optionD Fourth answer option.
  * @property correctAnswer The correct answer; must exactly match one of [optionA]-[optionD].
  * @property category Category this question belongs to (see [CategoryEntity]).
- * @property difficulty Difficulty level (e.g. "Easy", "Medium", "Hard").
+ * @property difficulty Difficulty level.
  */
 @Entity(tableName = "questions")
 data class QuestionEntity(
@@ -29,5 +30,5 @@ data class QuestionEntity(
     val optionD: String,
     val correctAnswer: String,
     val category: String,
-    val difficulty: String
+    val difficulty: Difficulty
 )

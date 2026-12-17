@@ -12,6 +12,7 @@ import dev.quizapp.data.local.entity.CategoryEntity
 import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.data.local.entity.ScoreEntity
+import androidx.room.TypeConverters
 
 /**
  * The app's single local Room database, covering all persisted entities.
@@ -29,6 +30,7 @@ import dev.quizapp.data.local.entity.ScoreEntity
     ],
     version = 2
 )
+@TypeConverters(Converters::class)
 abstract class QuizDatabase : RoomDatabase() {
 
     /** DAO for [QuestionEntity]. */

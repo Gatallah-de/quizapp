@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 
 import dev.quizapp.data.local.entity.ScoreEntity
+import dev.quizapp.domain.GameMode
 
 /**
  * Room data access object for the `scores` table.
@@ -26,7 +27,7 @@ interface ScoreDao {
 
     /** Returns all scores for the given game [mode], ordered from highest to lowest points. */
     @Query("SELECT * FROM scores WHERE mode = :mode ORDER BY score DESC")
-    suspend fun getScoresByMode(mode: String): List<ScoreEntity>
+    suspend fun getScoresByMode(mode: GameMode): List<ScoreEntity>
 
     /** Returns the score with the given [id], or `null` if none exists. */
     @Query("SELECT * FROM scores WHERE id = :id")

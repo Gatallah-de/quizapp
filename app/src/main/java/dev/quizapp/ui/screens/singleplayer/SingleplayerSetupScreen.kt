@@ -36,8 +36,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.utils.QuizOptions
 import dev.quizapp.viewmodel.SingleplayerViewModel
+import dev.quizapp.domain.Difficulty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,12 +48,12 @@ fun SingleplayerSetupScreen(
     val state by viewModel.uiState.collectAsState()
 
     var playerName by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(QuizOptions.FILTER_ALL) }
-    var selectedDifficulty by remember { mutableStateOf(QuizOptions.FILTER_ALL) }
+    var selectedCategory by remember { mutableStateOf<String?>(null) }
+    var selectedDifficulty by remember { mutableStateOf<Difficulty?>(null) }
     var questionCount by remember { mutableStateOf("10") }
 
-    val categories = listOf(QuizOptions.FILTER_ALL) + state.categories
-    val difficulties = listOf(QuizOptions.FILTER_ALL) + QuizOptions.difficulties
+    val categories = listOf<String?>(null) + state.categories
+    val difficulties = listOf<Difficulty?>(null) + Difficulty.entries
 
     Scaffold(
         topBar = {
@@ -88,7 +88,7 @@ fun SingleplayerSetupScreen(
             categories.forEach { cat ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedCategory == cat, onClick = { selectedCategory = cat })
-                    Text(cat)
+                    Text(cat ?: "Alle")
                 }
             }
 
@@ -96,7 +96,7 @@ fun SingleplayerSetupScreen(
             difficulties.forEach { diff ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedDifficulty == diff, onClick = { selectedDifficulty = diff })
-                    Text(diff)
+                    Text(diff?.label ?: "Alle")
                 }
             }
 

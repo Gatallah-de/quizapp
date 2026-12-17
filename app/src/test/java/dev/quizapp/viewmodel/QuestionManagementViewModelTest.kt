@@ -14,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import dev.quizapp.domain.Difficulty
 
 class QuestionManagementViewModelTest {
 
@@ -30,10 +31,10 @@ class QuestionManagementViewModelTest {
 
     private suspend fun seedQuestions() {
         val geography = (1..5).map {
-            testQuestion(question = "Capital $it", category = "Geography", difficulty = "Easy")
+            testQuestion(question = "Capital $it", category = "Geography", difficulty = Difficulty.EASY)
         }
         val science = (1..10).map {
-            testQuestion(question = "Planet $it", category = "Science", difficulty = "Hard")
+            testQuestion(question = "Planet $it", category = "Science", difficulty = Difficulty.HARD)
         }
         questionDao.insertQuestions(geography + science)
     }
@@ -67,9 +68,9 @@ class QuestionManagementViewModelTest {
         seedQuestions()
         val viewModel = createViewModel()
 
-        viewModel.setDifficulty("Hard")
+        viewModel.setDifficulty(Difficulty.HARD)
 
-        assertTrue(viewModel.uiState.value.filteredQuestions.all { it.difficulty == "Hard" })
+        assertTrue(viewModel.uiState.value.filteredQuestions.all { it.difficulty == Difficulty.HARD })
         assertEquals(10, viewModel.uiState.value.filteredQuestions.size)
     }
 

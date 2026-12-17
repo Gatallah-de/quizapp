@@ -2,6 +2,7 @@ package dev.quizapp.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import dev.quizapp.domain.GameMode
 
 /**
  * Summary of one finished game round for a single player, persisted in the `scores` table.
@@ -13,7 +14,7 @@ import androidx.room.PrimaryKey
  *   creating a new, not-yet-persisted score.
  * @property playerName Name of the player this score belongs to.
  * @property score Number of correctly answered questions.
- * @property mode Game mode this score was achieved in (e.g. "Singleplayer", "Multiplayer").
+ * @property mode Game mode this score was achieved in.
  * @property date Human-readable timestamp of when the round was played
  *   (formatted as `dd.MM.yyyy HH:mm`).
  */
@@ -23,6 +24,6 @@ data class ScoreEntity(
     val id: Int = 0,
     val playerName: String,
     val score: Int,
-    val mode: String,
+    val mode: GameMode,
     val date: String
 )

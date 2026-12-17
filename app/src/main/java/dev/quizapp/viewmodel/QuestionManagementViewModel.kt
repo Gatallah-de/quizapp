@@ -10,13 +10,13 @@ import dev.quizapp.data.local.database.DatabaseProvider
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.data.repository.CategoryRepository
 import dev.quizapp.data.repository.QuestionRepository
-import dev.quizapp.utils.QuizOptions
 import dev.quizapp.utils.filterBy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dev.quizapp.domain.Difficulty
 
 /**
  * Immutable UI state for the question management (list + form) screens.
@@ -27,8 +27,8 @@ import kotlinx.coroutines.launch
  * @property filteredQuestions The subset of [allQuestions] matching the current
  *   [searchQuery], [selectedCategory] and [selectedDifficulty] — what the list screen displays.
  * @property searchQuery Free-text search entered by the user.
- * @property selectedCategory Currently active category filter, or [QuizOptions.FILTER_ALL].
- * @property selectedDifficulty Currently active difficulty filter, or [QuizOptions.FILTER_ALL].
+ * @property selectedCategory Currently active category filter, or `null` for all.
+ * @property selectedDifficulty Currently active difficulty filter, or `null` for all.
  */
 data class QuestionManagementUiState(
     val isLoading: Boolean = true,
@@ -36,8 +36,8 @@ data class QuestionManagementUiState(
     val allQuestions: List<QuestionEntity> = emptyList(),
     val filteredQuestions: List<QuestionEntity> = emptyList(),
     val searchQuery: String = "",
-    val selectedCategory: String = QuizOptions.FILTER_ALL,
-    val selectedDifficulty: String = QuizOptions.FILTER_ALL
+    val selectedCategory: String? = null,
+    val selectedDifficulty: Difficulty? = null
 )
 
 /**
@@ -117,7 +117,7 @@ class QuestionManagementViewModel(
     /**
      * Updates the active category filter and re-filters the question list accordingly.
      */
-    fun setCategory(category: String) {
+    fun setCategory(category: String?) {
         _uiState.update { state ->
             state.copy(
                 selectedCategory = category,
@@ -129,7 +129,7 @@ class QuestionManagementViewModel(
     /**
      * Updates the active difficulty filter and re-filters the question list accordingly.
      */
-    fun setDifficulty(difficulty: String) {
+    fun setDifficulty(difficulty: Difficulty?) {
         _uiState.update { state ->
             state.copy(
                 selectedDifficulty = difficulty,

@@ -3,6 +3,7 @@ package dev.quizapp.data.repository
 import dev.quizapp.data.local.dao.GameResultDao
 import dev.quizapp.data.local.dao.ScoreDao
 import dev.quizapp.data.local.entity.ScoreEntity
+import dev.quizapp.domain.GameMode
 
 /**
  * Mediates access to persisted [ScoreEntity] data.
@@ -40,7 +41,7 @@ class ScoreRepository(
      * Returns all scores recorded for the given game [mode]
      * (e.g. "singleplayer" or "multiplayer").
      */
-    suspend fun getScoresByMode(mode: String): List<ScoreEntity> {
+    suspend fun getScoresByMode(mode: GameMode): List<ScoreEntity> {
         return scoreDao.getScoresByMode(mode)
     }
 

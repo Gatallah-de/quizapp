@@ -1,18 +1,7 @@
 package dev.quizapp.utils
 
 import dev.quizapp.data.local.entity.QuestionEntity
-
-/**
- * Shared constants for filter/dropdown options used across the setup,
- * question management and scoreboard screens.
- */
-object QuizOptions {
-    /** Sentinel value representing "no filter applied" for category/difficulty/mode dropdowns. */
-    const val FILTER_ALL = "Alle"
-
-    /** The fixed set of selectable difficulty levels. */
-    val difficulties = listOf("Easy", "Medium", "Hard")
-}
+import dev.quizapp.domain.Difficulty
 
 /**
  * Returns the option key ("A"-"D") whose text equals this question's
@@ -28,7 +17,7 @@ fun QuestionEntity.correctAnswerKey(): String =
 
 /**
  * Filters this list of questions by [category] and [difficulty] (each
- * matching everything when set to [QuizOptions.FILTER_ALL]), and optionally
+ * matching everything when `null`), and optionally
  * by a case-insensitive substring [query] against the question text.
  *
  * Applied client-side against an already-loaded list, e.g. in
@@ -37,11 +26,11 @@ fun QuestionEntity.correctAnswerKey(): String =
  * instant without a database round-trip.
  */
 fun List<QuestionEntity>.filterBy(
-    category: String,
-    difficulty: String,
+    category: String?,
+    difficulty: Difficulty?,
     query: String = ""
 ): List<QuestionEntity> = filter { question ->
     (query.isBlank() || question.question.contains(query, ignoreCase = true)) &&
-        (category == QuizOptions.FILTER_ALL || question.category == category) &&
-        (difficulty == QuizOptions.FILTER_ALL || question.difficulty == difficulty)
+        (category == null || question.category == category) &&
+        (difficulty == null || question.difficulty == difficulty)
 }

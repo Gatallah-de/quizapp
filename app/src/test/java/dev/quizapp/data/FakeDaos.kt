@@ -8,6 +8,7 @@ import dev.quizapp.data.local.entity.CategoryEntity
 import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.data.local.entity.ScoreEntity
+import dev.quizapp.domain.GameMode
 
 class FakeQuestionDao : QuestionDao {
 
@@ -55,7 +56,7 @@ class FakeScoreDao : ScoreDao {
     override suspend fun getScoresSortedByScore(): List<ScoreEntity> =
         scores.sortedByDescending { it.score }
 
-    override suspend fun getScoresByMode(mode: String): List<ScoreEntity> =
+    override suspend fun getScoresByMode(mode: GameMode): List<ScoreEntity> =
         scores.filter { it.mode == mode }.sortedByDescending { it.score }
 
     override suspend fun getScoreById(id: Int): ScoreEntity? = scores.find { it.id == id }

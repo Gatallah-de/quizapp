@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.utils.QuestionValidator
-import dev.quizapp.utils.QuizOptions
 import dev.quizapp.utils.correctAnswerKey
 import dev.quizapp.viewmodel.QuestionManagementViewModel
+import dev.quizapp.domain.Difficulty
 
 /**
  * Create (`questionId == -1`) or edit form for a question.
@@ -92,7 +92,7 @@ private fun QuestionForm(
     var optionD by rememberSaveable { mutableStateOf(existing?.optionD ?: "") }
     var correctAnswer by rememberSaveable { mutableStateOf(existing?.correctAnswerKey() ?: "A") }
     var category by rememberSaveable(categories) { mutableStateOf(existing?.category ?: categories.firstOrNull().orEmpty()) }
-    var difficulty by rememberSaveable { mutableStateOf(existing?.difficulty ?: QuizOptions.difficulties.first()) }
+    var difficulty by rememberSaveable { mutableStateOf(existing?.difficulty ?: Difficulty.EASY) }
 
     var errors by remember { mutableStateOf(mapOf<String, String>()) }
 
@@ -177,13 +177,15 @@ private fun QuestionForm(
                 label = "Kategorie",
                 selected = category,
                 options = categories,
+                optionLabel = { it },
                 onSelect = { category = it }
             )
 
             DropdownField(
                 label = "Schwierigkeit",
                 selected = difficulty,
-                options = QuizOptions.difficulties,
+                options = Difficulty.entries,
+                optionLabel = { it.label },
                 onSelect = { difficulty = it }
             )
 
@@ -230,11 +232,17 @@ private fun QuestionForm(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DropdownField(label: String, selected: String, options: List<String>, onSelect: (String) -> Unit) {
+private fun <T> DropdownField(
+    label: String,
+    selected: T,
+    options: List<T>,
+    optionLabel: (T) -> String,
+    onSelect: (T) -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
         OutlinedTextField(
-            value = selected,
+            value = optionLabel(selected),
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
@@ -244,7 +252,7 @@ private fun DropdownField(label: String, selected: String, options: List<String>
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    text = { Text(optionLabel(option)) },
                     onClick = { onSelect(option); expanded = false }
                 )
             }

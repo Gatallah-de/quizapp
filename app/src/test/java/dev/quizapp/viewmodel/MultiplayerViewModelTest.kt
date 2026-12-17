@@ -21,6 +21,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import dev.quizapp.domain.Difficulty
+import dev.quizapp.domain.GameMode
 
 class MultiplayerViewModelTest {
 
@@ -46,17 +48,17 @@ class MultiplayerViewModelTest {
 
     private suspend fun seedQuestions() {
         val math = (1..6).map {
-            testQuestion(question = "Math $it", category = "Math", difficulty = "Easy")
+            testQuestion(question = "Math $it", category = "Math", difficulty = Difficulty.EASY)
         }
         val other = (1..5).map {
-            testQuestion(question = "Other $it", category = "Other", difficulty = "Hard")
+            testQuestion(question = "Other $it", category = "Other", difficulty = Difficulty.HARD)
         }
         questionDao.insertQuestions(math + other)
     }
 
     private suspend fun startTwoPlayerGame(questionsPerPlayer: Int = 2) {
         seedQuestions()
-        viewModel.startGame(listOf("Alice", "Bob"), "Math", "Easy", questionsPerPlayer)
+        viewModel.startGame(listOf("Alice", "Bob"), "Math", Difficulty.EASY, questionsPerPlayer)
     }
 
     @Test
@@ -76,7 +78,7 @@ class MultiplayerViewModelTest {
         assertFalse(state.isLoading)
         assertEquals(listOf("Alice", "Bob"), state.playerNames)
         assertEquals(4, state.questions.size)
-        assertTrue(state.questions.all { it.category == "Math" && it.difficulty == "Easy" })
+        assertTrue(state.questions.all { it.category == "Math" && it.difficulty == Difficulty.EASY })
         assertEquals(listOf(0, 0), state.scores)
         assertEquals(0, state.currentIndex)
         assertEquals("Alice", state.currentPlayerName)
@@ -86,7 +88,7 @@ class MultiplayerViewModelTest {
     fun `startGame trims questions so every player gets the same amount`() = runTest {
         seedQuestions()
 
-        viewModel.startGame(listOf("Alice", "Bob"), "Other", "Hard", 3)
+        viewModel.startGame(listOf("Alice", "Bob"), "Other", Difficulty.HARD, 3)
 
         val state = viewModel.uiState.value
         assertTrue(state.gameStarted)
@@ -98,7 +100,7 @@ class MultiplayerViewModelTest {
     fun `startGame reports no questions when nothing matches the filter`() = runTest {
         seedQuestions()
 
-        viewModel.startGame(listOf("Alice", "Bob"), "Math", "Hard", 2)
+        viewModel.startGame(listOf("Alice", "Bob"), "Math", Difficulty.HARD, 2)
 
         val state = viewModel.uiState.value
         assertFalse(state.gameStarted)
@@ -110,7 +112,7 @@ class MultiplayerViewModelTest {
     fun `startGame reports no questions for a zero question count`() = runTest {
         seedQuestions()
 
-        viewModel.startGame(listOf("Alice", "Bob"), "Math", "Easy", 0)
+        viewModel.startGame(listOf("Alice", "Bob"), "Math", Difficulty.EASY, 0)
 
         val state = viewModel.uiState.value
         assertFalse(state.gameStarted)
@@ -193,7 +195,7 @@ class MultiplayerViewModelTest {
 
         val scores = scoreDao.getAllScores()
         assertEquals(2, scores.size)
-        assertTrue(scores.all { it.mode == "Multiplayer" })
+        assertTrue(scores.all { it.mode == GameMode.MULTIPLAYER })
 
         val alice = scores.single { it.playerName == "Alice" }
         assertEquals(1, alice.score)
@@ -244,7 +246,7 @@ class MultiplayerViewModelTest {
             GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
-        slowViewModel.startGame(listOf("Alice", "Bob"), "Math", "Easy", 1)
+        slowViewModel.startGame(listOf("Alice", "Bob"), "Math", Difficulty.EASY, 1)
         advanceUntilIdle()
         repeat(2) {
             slowViewModel.selectAnswer("A")
@@ -253,7 +255,7 @@ class MultiplayerViewModelTest {
         assertTrue(slowViewModel.uiState.value.isFinished)
 
         // Back from the result screen skips reset(); a new round is started directly.
-        slowViewModel.startGame(listOf("Carol", "Dave"), "Math", "Easy", 1)
+        slowViewModel.startGame(listOf("Carol", "Dave"), "Math", Difficulty.EASY, 1)
 
         val loading = slowViewModel.uiState.value
         assertTrue(loading.isLoading)

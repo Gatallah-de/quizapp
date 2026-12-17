@@ -48,8 +48,8 @@ import androidx.navigation.NavController
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.ui.components.ConfirmDialog
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.utils.QuizOptions
 import dev.quizapp.viewmodel.QuestionManagementViewModel
+import dev.quizapp.domain.Difficulty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,8 +61,8 @@ fun QuestionManagementScreen(
     var showDeleteAllDialog by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
 
-    val categories = listOf(QuizOptions.FILTER_ALL) + state.categories
-    val difficulties = listOf(QuizOptions.FILTER_ALL) + QuizOptions.difficulties
+    val categories = listOf<String?>(null) + state.categories
+    val difficulties = listOf<Difficulty?>(null) + Difficulty.entries
 
     Scaffold(
         topBar = {
@@ -121,7 +121,7 @@ fun QuestionManagementScreen(
                     FilterChip(
                         selected = state.selectedCategory == cat,
                         onClick = { viewModel.setCategory(cat) },
-                        label = { Text(cat) }
+                        label = { Text(cat ?: "Alle") }
                     )
                 }
             }
@@ -134,7 +134,7 @@ fun QuestionManagementScreen(
                     FilterChip(
                         selected = state.selectedDifficulty == diff,
                         onClick = { viewModel.setDifficulty(diff) },
-                        label = { Text(diff) }
+                        label = { Text(diff?.label ?: "Alle") }
                     )
                 }
             }
@@ -202,7 +202,7 @@ private fun QuestionItem(
                     Text(question.category, fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelMedium)
-                    Text(question.difficulty, fontSize = 12.sp,
+                    Text(question.difficulty.label, fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelMedium)
                 }

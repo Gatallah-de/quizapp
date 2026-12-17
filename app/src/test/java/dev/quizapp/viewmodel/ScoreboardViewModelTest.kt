@@ -6,13 +6,13 @@ import dev.quizapp.data.FakeScoreDao
 import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.data.repository.ScoreRepository
 import dev.quizapp.testScore
-import dev.quizapp.utils.QuizOptions
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import dev.quizapp.domain.GameMode
 
 class ScoreboardViewModelTest {
 
@@ -29,9 +29,9 @@ class ScoreboardViewModelTest {
     )
 
     private suspend fun seedScores() {
-        scoreDao.insertScore(testScore(playerName = "Alice", score = 5, mode = "Singleplayer"))
-        scoreDao.insertScore(testScore(playerName = "Bob", score = 9, mode = "Multiplayer"))
-        scoreDao.insertScore(testScore(playerName = "Carol", score = 7, mode = "Singleplayer"))
+        scoreDao.insertScore(testScore(playerName = "Alice", score = 5, mode = GameMode.SINGLEPLAYER))
+        scoreDao.insertScore(testScore(playerName = "Bob", score = 9, mode = GameMode.MULTIPLAYER))
+        scoreDao.insertScore(testScore(playerName = "Carol", score = 7, mode = GameMode.SINGLEPLAYER))
     }
 
     @Test
@@ -42,7 +42,7 @@ class ScoreboardViewModelTest {
 
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
-        assertEquals(QuizOptions.FILTER_ALL, state.selectedMode)
+        assertEquals(null, state.selectedMode)
         assertEquals(listOf(9, 7, 5), state.scores.map { it.score })
     }
 
@@ -51,10 +51,10 @@ class ScoreboardViewModelTest {
         seedScores()
         val viewModel = createViewModel()
 
-        viewModel.loadScores("Singleplayer")
+        viewModel.loadScores(GameMode.SINGLEPLAYER)
 
         val state = viewModel.uiState.value
-        assertEquals("Singleplayer", state.selectedMode)
+        assertEquals(GameMode.SINGLEPLAYER, state.selectedMode)
         assertEquals(listOf("Carol", "Alice"), state.scores.map { it.playerName })
     }
 

@@ -13,6 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import dev.quizapp.domain.GameMode
 
 class ScoreDetailViewModelTest {
 
@@ -47,7 +48,7 @@ class ScoreDetailViewModelTest {
     @Test
     fun `loadResults loads the player name, including characters that would break a route`() = runTest {
         val id = scoreDao.insertScore(
-            ScoreEntity(playerName = "Wer?#1/2", score = 3, mode = "Singleplayer", date = "01.01.2026 10:00")
+            ScoreEntity(playerName = "Wer?#1/2", score = 3, mode = GameMode.SINGLEPLAYER, date = "01.01.2026 10:00")
         ).toInt()
         val viewModel = createViewModel()
 

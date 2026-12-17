@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dev.quizapp.domain.Difficulty
+import dev.quizapp.domain.GameMode
 
 /**
  * Immutable UI state for the singleplayer setup, gameplay and result screens.
@@ -107,7 +109,7 @@ class SingleplayerViewModel(
      * is set instead of starting the game, so the player can change the
      * settings rather than silently getting questions they did not choose.
      */
-    fun startGame(playerName: String, category: String, difficulty: String, questionCount: Int) {
+    fun startGame(playerName: String, category: String?, difficulty: Difficulty?, questionCount: Int) {
         // Clear the previous round right away: the game screen reacts to isFinished
         // before the new questions have loaded.
         _uiState.update { SingleplayerUiState(isLoading = true, categories = it.categories) }
@@ -183,7 +185,7 @@ class SingleplayerViewModel(
         viewModelScope.launch {
             val date = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date())
             val scoreId = scoreRepository.insertScore(
-                ScoreEntity(playerName = state.playerName, score = state.score, mode = "Singleplayer", date = date)
+                ScoreEntity(playerName = state.playerName, score = state.score, mode = GameMode.SINGLEPLAYER, date = date)
             )
             val results = state.questions.mapIndexed { index, question ->
                 val given = state.answersGiven[index] ?: ""

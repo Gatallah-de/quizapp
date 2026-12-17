@@ -9,25 +9,24 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.quizapp.data.local.database.DatabaseProvider
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.data.repository.ScoreRepository
-import dev.quizapp.utils.QuizOptions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dev.quizapp.domain.GameMode
 
 /**
  * Immutable UI state for the scoreboard screen.
  *
  * @property isLoading `true` while scores are being (re-)loaded from the database.
  * @property scores The scores to display, already sorted/filtered according to [selectedMode].
- * @property selectedMode Currently active game-mode filter (e.g. "Singleplayer",
- *   "Multiplayer"), or [QuizOptions.FILTER_ALL].
+ * @property selectedMode Currently active game-mode filter, or `null` for all modes.
  */
 data class ScoreboardUiState(
     val isLoading: Boolean = true,
     val scores: List<ScoreEntity> = emptyList(),
-    val selectedMode: String = QuizOptions.FILTER_ALL
+    val selectedMode: GameMode? = null
 )
 
 /**
@@ -55,14 +54,14 @@ class ScoreboardViewModel(
 
     /**
      * (Re-)loads scores for the given [mode] (defaults to the currently
-     * selected mode). Passing [QuizOptions.FILTER_ALL] loads every score,
+     * selected mode). Passing `null` loads every score,
      * sorted from highest to lowest; any other value loads only scores for
      * that specific game mode.
      */
-    fun loadScores(mode: String = _uiState.value.selectedMode) {
+    fun loadScores(mode: GameMode? = _uiState.value.selectedMode) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, selectedMode = mode) }
-            val scores = if (mode == QuizOptions.FILTER_ALL) scoreRepository.getScoresSortedByScore()
+            val scores = if (mode == null) scoreRepository.getScoresSortedByScore()
                          else scoreRepository.getScoresByMode(mode)
             _uiState.update { it.copy(isLoading = false, scores = scores) }
         }

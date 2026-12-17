@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import dev.quizapp.domain.Difficulty
+import dev.quizapp.domain.GameMode
 
 /**
  * Immutable UI state for the local multiplayer setup, gameplay and result screens.
@@ -125,7 +127,7 @@ class MultiplayerViewModel(
      * match for even one round, [MultiplayerUiState.noQuestionsFound] is set
      * instead of starting the game.
      */
-    fun startGame(playerNames: List<String>, category: String, difficulty: String, questionsPerPlayer: Int) {
+    fun startGame(playerNames: List<String>, category: String?, difficulty: Difficulty?, questionsPerPlayer: Int) {
         // Clear the previous round right away: the game screen reacts to isFinished
         // before the new questions have loaded.
         _uiState.update { MultiplayerUiState(isLoading = true, categories = it.categories) }
@@ -212,7 +214,7 @@ class MultiplayerViewModel(
             val date = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date())
             state.playerNames.forEachIndexed { playerIndex, playerName ->
                 val scoreId = scoreRepository.insertScore(
-                    ScoreEntity(playerName = playerName, score = state.scores[playerIndex], mode = "Multiplayer", date = date)
+                    ScoreEntity(playerName = playerName, score = state.scores[playerIndex], mode = GameMode.MULTIPLAYER, date = date)
                 )
                 val results = state.questions.withIndex()
                     .filter { (index, _) -> index % state.playerNames.size == playerIndex }
