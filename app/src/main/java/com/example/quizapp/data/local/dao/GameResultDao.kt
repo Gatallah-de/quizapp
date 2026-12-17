@@ -28,4 +28,8 @@ interface GameResultDao {
     /** Deletes all per-question results belonging to the score with the given [scoreId]. */
     @Query("DELETE FROM game_results WHERE scoreId = :scoreId")
     suspend fun deleteResultsByScoreId(scoreId: Int)
+
+    /** Deletes every stored per-question result. */
+    @Query("DELETE FROM game_results")
+    suspend fun deleteAllResults()
 }

@@ -23,7 +23,7 @@ class ScoreDetailViewModelTest {
     private val scoreDao = FakeScoreDao()
 
     private fun createViewModel() =
-        ScoreDetailViewModel(GameResultRepository(gameResultDao), ScoreRepository(scoreDao))
+        ScoreDetailViewModel(GameResultRepository(gameResultDao), ScoreRepository(scoreDao, gameResultDao))
 
     @Test
     fun `loadResults returns only the results of the requested score`() = runTest {

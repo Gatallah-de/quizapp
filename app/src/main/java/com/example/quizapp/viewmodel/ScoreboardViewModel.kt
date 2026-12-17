@@ -43,7 +43,7 @@ class ScoreboardViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val db = DatabaseProvider.getDatabase(checkNotNull(this[APPLICATION_KEY]))
-                ScoreboardViewModel(ScoreRepository(db.scoreDao()))
+                ScoreboardViewModel(ScoreRepository(db.scoreDao(), db.gameResultDao()))
             }
         }
     }

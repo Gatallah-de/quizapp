@@ -76,7 +76,7 @@ class SingleplayerViewModel(
                 val db = DatabaseProvider.getDatabase(checkNotNull(this[APPLICATION_KEY]))
                 SingleplayerViewModel(
                     QuestionRepository(db.questionDao()),
-                    ScoreRepository(db.scoreDao()),
+                    ScoreRepository(db.scoreDao(), db.gameResultDao()),
                     GameResultRepository(db.gameResultDao()),
                     CategoryRepository(db.categoryDao())
                 )

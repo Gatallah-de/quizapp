@@ -93,7 +93,7 @@ class MultiplayerViewModel(
                 val db = DatabaseProvider.getDatabase(checkNotNull(this[APPLICATION_KEY]))
                 MultiplayerViewModel(
                     QuestionRepository(db.questionDao()),
-                    ScoreRepository(db.scoreDao()),
+                    ScoreRepository(db.scoreDao(), db.gameResultDao()),
                     GameResultRepository(db.gameResultDao()),
                     CategoryRepository(db.categoryDao())
                 )

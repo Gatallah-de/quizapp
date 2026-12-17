@@ -38,7 +38,7 @@ class MultiplayerViewModelTest {
     fun setUp() {
         viewModel = MultiplayerViewModel(
             QuestionRepository(questionDao),
-            ScoreRepository(scoreDao),
+            ScoreRepository(scoreDao, gameResultDao),
             GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
@@ -240,7 +240,7 @@ class MultiplayerViewModelTest {
         seedQuestions()
         val slowViewModel = MultiplayerViewModel(
             QuestionRepository(DelayedQuestionDao(questionDao)),
-            ScoreRepository(scoreDao),
+            ScoreRepository(scoreDao, gameResultDao),
             GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )

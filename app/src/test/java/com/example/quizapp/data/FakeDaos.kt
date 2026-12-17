@@ -137,6 +137,8 @@ class FakeGameResultDao : GameResultDao {
     override suspend fun deleteResultsByScoreId(scoreId: Int) {
         results.removeAll { it.scoreId == scoreId }
     }
+
+    override suspend fun deleteAllResults() = results.clear()
 }
 
 /**

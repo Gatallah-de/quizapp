@@ -38,7 +38,7 @@ class SingleplayerViewModelTest {
     fun setUp() {
         viewModel = SingleplayerViewModel(
             QuestionRepository(questionDao),
-            ScoreRepository(scoreDao),
+            ScoreRepository(scoreDao, gameResultDao),
             GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
@@ -208,7 +208,7 @@ class SingleplayerViewModelTest {
         seedQuestions()
         val slowViewModel = SingleplayerViewModel(
             QuestionRepository(DelayedQuestionDao(questionDao)),
-            ScoreRepository(scoreDao),
+            ScoreRepository(scoreDao, gameResultDao),
             GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )

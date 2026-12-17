@@ -1,5 +1,6 @@
 package com.example.quizapp.data.repository
 
+import com.example.quizapp.data.local.dao.GameResultDao
 import com.example.quizapp.data.local.dao.ScoreDao
 import com.example.quizapp.data.local.entity.ScoreEntity
 
@@ -9,10 +10,16 @@ import com.example.quizapp.data.local.entity.ScoreEntity
  * A [ScoreEntity] represents the summary of one finished game round
  * (player name, points, mode). Used by the scoreboard screens.
  *
+ * Deleting a score also deletes its per-question results
+ * ([com.example.quizapp.data.local.entity.GameResultEntity]), which are only
+ * reachable through their score and would otherwise be left orphaned.
+ *
  * @property scoreDao Room DAO used for the actual database access.
+ * @property gameResultDao DAO for the per-question results linked to each score.
  */
 class ScoreRepository(
-    private val scoreDao: ScoreDao
+    private val scoreDao: ScoreDao,
+    private val gameResultDao: GameResultDao
 ) {
 
     /**
@@ -80,16 +87,18 @@ class ScoreRepository(
     }
 
     /**
-     * Deletes the score with the given [id].
+     * Deletes the score with the given [id] together with its per-question results.
      */
     suspend fun deleteScoreById(id: Int) {
+        gameResultDao.deleteResultsByScoreId(id)
         scoreDao.deleteScoreById(id)
     }
 
     /**
-     * Deletes every score from the database.
+     * Deletes every score and every per-question result from the database.
      */
     suspend fun deleteAllScores() {
+        gameResultDao.deleteAllResults()
         scoreDao.deleteAllScores()
     }
 }
