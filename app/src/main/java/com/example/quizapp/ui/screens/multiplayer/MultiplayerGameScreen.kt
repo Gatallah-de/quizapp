@@ -58,6 +58,14 @@ fun MultiplayerGameScreen(
         return
     }
 
+    // No round is loading or running, e.g. Android restored the app on this
+    // screen after the in-memory round was lost: go back to the setup screen
+    // instead of showing the progress indicator forever.
+    val roundLost = !state.isLoading && !state.gameStarted
+    LaunchedEffect(roundLost) {
+        if (roundLost) navController.popBackStack()
+    }
+
     if (state.isLoading || !state.gameStarted) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
