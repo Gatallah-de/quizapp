@@ -1,6 +1,7 @@
 package com.example.quizapp.ui.screens.questionmanagement
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -31,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +45,14 @@ import com.example.quizapp.utils.QuizOptions
 import com.example.quizapp.utils.correctAnswerKey
 import com.example.quizapp.viewmodel.QuestionManagementViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Create (`questionId == -1`) or edit form for a question.
+ *
+ * When editing, the form is only shown once the question list has loaded,
+ * so that it starts from the stored question. Otherwise (e.g. right after
+ * Android restored the app process) the question would not be found yet and
+ * saving would insert a duplicate instead of updating it.
+ */
 @Composable
 fun QuestionDetailScreen(
     navController: NavController,
@@ -50,17 +60,39 @@ fun QuestionDetailScreen(
     viewModel: QuestionManagementViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
-    val categories = state.categories
-    val existing = remember(questionId) { if (questionId != -1) viewModel.getQuestionById(questionId) else null }
+    val isEdit = questionId != -1
+    val existing = if (isEdit) state.allQuestions.find { it.id == questionId } else null
 
-    var questionText by remember { mutableStateOf(existing?.question ?: "") }
-    var optionA by remember { mutableStateOf(existing?.optionA ?: "") }
-    var optionB by remember { mutableStateOf(existing?.optionB ?: "") }
-    var optionC by remember { mutableStateOf(existing?.optionC ?: "") }
-    var optionD by remember { mutableStateOf(existing?.optionD ?: "") }
-    var correctAnswer by remember { mutableStateOf(existing?.correctAnswerKey() ?: "A") }
-    var category by remember(categories) { mutableStateOf(existing?.category ?: categories.firstOrNull().orEmpty()) }
-    var difficulty by remember { mutableStateOf(existing?.difficulty ?: QuizOptions.difficulties.first()) }
+    when {
+        isEdit && state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        isEdit && existing == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text("Frage nicht gefunden")
+                OutlinedButton(onClick = { navController.popBackStack() }) { Text("Zurück") }
+            }
+        }
+        else -> QuestionForm(navController, existing, state.categories, viewModel)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun QuestionForm(
+    navController: NavController,
+    existing: QuestionEntity?,
+    categories: List<String>,
+    viewModel: QuestionManagementViewModel
+) {
+    var questionText by rememberSaveable { mutableStateOf(existing?.question ?: "") }
+    var optionA by rememberSaveable { mutableStateOf(existing?.optionA ?: "") }
+    var optionB by rememberSaveable { mutableStateOf(existing?.optionB ?: "") }
+    var optionC by rememberSaveable { mutableStateOf(existing?.optionC ?: "") }
+    var optionD by rememberSaveable { mutableStateOf(existing?.optionD ?: "") }
+    var correctAnswer by rememberSaveable { mutableStateOf(existing?.correctAnswerKey() ?: "A") }
+    var category by rememberSaveable(categories) { mutableStateOf(existing?.category ?: categories.firstOrNull().orEmpty()) }
+    var difficulty by rememberSaveable { mutableStateOf(existing?.difficulty ?: QuizOptions.difficulties.first()) }
 
     var errors by remember { mutableStateOf(mapOf<String, String>()) }
 
@@ -74,7 +106,7 @@ fun QuestionDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (questionId == -1) "Neue Frage" else "Frage bearbeiten") },
+                title = { Text(if (existing == null) "Neue Frage" else "Frage bearbeiten") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Zurück")
