@@ -3,6 +3,7 @@ package dev.quizapp.data.repository
 import dev.quizapp.data.local.SeedData
 import dev.quizapp.data.local.dao.QuestionDao
 import dev.quizapp.data.local.entity.QuestionEntity
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Mediates access to persisted [QuestionEntity] data for question management.
@@ -44,6 +45,9 @@ class QuestionRepository(
     suspend fun getAllQuestions(): List<QuestionEntity> {
         return questionDao.getAllQuestions()
     }
+
+    /** Emits all stored questions, and again whenever the questions change. */
+    fun observeAllQuestions(): Flow<List<QuestionEntity>> = questionDao.observeAllQuestions()
 
     /**
      * Deletes every question from the database.

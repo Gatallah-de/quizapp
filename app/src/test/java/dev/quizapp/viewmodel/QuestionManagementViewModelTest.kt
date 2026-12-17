@@ -108,6 +108,18 @@ class QuestionManagementViewModelTest {
     }
 
     @Test
+    fun `questions changed elsewhere appear without reloading`() = runTest {
+        seedQuestions()
+        val viewModel = createViewModel()
+        viewModel.setDifficulty(Difficulty.EASY)
+
+        questionDao.insertQuestion(testQuestion(question = "Added elsewhere", difficulty = Difficulty.EASY))
+
+        assertEquals(16, viewModel.uiState.value.allQuestions.size)
+        assertTrue(viewModel.uiState.value.filteredQuestions.any { it.question == "Added elsewhere" })
+    }
+
+    @Test
     fun `saveQuestion updates an existing question`() = runTest {
         seedQuestions()
         val viewModel = createViewModel()
@@ -138,7 +150,6 @@ class QuestionManagementViewModelTest {
         val viewModel = createViewModel()
 
         viewModel.deleteAllQuestions()
-        viewModel.loadQuestions()
         val reopened = createViewModel()
 
         assertTrue(viewModel.uiState.value.allQuestions.isEmpty())

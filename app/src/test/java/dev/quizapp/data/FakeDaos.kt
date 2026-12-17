@@ -9,16 +9,23 @@ import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.domain.GameMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
+/**
+ * In-memory [QuestionDao]. The table is a [MutableStateFlow], so the observe
+ * queries emit again after every write, like Room's Flow queries.
+ */
 class FakeQuestionDao : QuestionDao {
 
-    private val questions = mutableListOf<QuestionEntity>()
+    private val questions = MutableStateFlow<List<QuestionEntity>>(emptyList())
     private var nextId = 1
 
     override suspend fun insertQuestion(question: QuestionEntity) {
         val entity = if (question.id == 0) question.copy(id = nextId++) else question
-        questions.removeAll { it.id == entity.id }
-        questions.add(entity)
+        questions.update { list -> list.filterNot { it.id == entity.id } + entity }
     }
 
     override suspend fun insertQuestions(questions: List<QuestionEntity>) {
@@ -26,59 +33,62 @@ class FakeQuestionDao : QuestionDao {
     }
 
     override suspend fun updateQuestion(question: QuestionEntity) {
-        questions.replaceAll { if (it.id == question.id) question else it }
+        questions.update { list -> list.map { if (it.id == question.id) question else it } }
     }
 
     override suspend fun deleteQuestion(question: QuestionEntity) {
-        questions.removeAll { it.id == question.id }
+        questions.update { list -> list.filterNot { it.id == question.id } }
     }
 
-    override suspend fun deleteAllQuestions() = questions.clear()
+    override suspend fun deleteAllQuestions() {
+        questions.value = emptyList()
+    }
 
-    override suspend fun getAllQuestions(): List<QuestionEntity> = questions.toList()
+    override suspend fun getAllQuestions(): List<QuestionEntity> = questions.value
+
+    override fun observeAllQuestions(): Flow<List<QuestionEntity>> = questions
 }
 
+/** In-memory [ScoreDao] backed by a [MutableStateFlow] (see [FakeQuestionDao]). */
 class FakeScoreDao : ScoreDao {
 
-    private val scores = mutableListOf<ScoreEntity>()
+    private val scores = MutableStateFlow<List<ScoreEntity>>(emptyList())
     private var nextId = 1
 
     override suspend fun insertScore(score: ScoreEntity): Long {
         val entity = if (score.id == 0) score.copy(id = nextId++) else score
-        scores.removeAll { it.id == entity.id }
-        scores.add(entity)
+        scores.update { list -> list.filterNot { it.id == entity.id } + entity }
         return entity.id.toLong()
     }
 
-    /** Test helper: every stored score (no longer part of [ScoreDao]). */
-    suspend fun getAllScores(): List<ScoreEntity> = scores.toList()
+    /** Test helper: every stored score (not part of [ScoreDao]). */
+    fun getAllScores(): List<ScoreEntity> = scores.value
 
-    override suspend fun getScoresSortedByScore(): List<ScoreEntity> =
-        scores.sortedByDescending { it.score }
+    override fun observeScoresSortedByScore(): Flow<List<ScoreEntity>> =
+        scores.map { list -> list.sortedByDescending { it.score } }
 
-    override suspend fun getScoresByMode(mode: GameMode): List<ScoreEntity> =
-        scores.filter { it.mode == mode }.sortedByDescending { it.score }
+    override fun observeScoresByMode(mode: GameMode): Flow<List<ScoreEntity>> =
+        scores.map { list -> list.filter { it.mode == mode }.sortedByDescending { it.score } }
 
-    override suspend fun getScoreById(id: Int): ScoreEntity? = scores.find { it.id == id }
+    override suspend fun getScoreById(id: Int): ScoreEntity? = scores.value.find { it.id == id }
 
     override suspend fun deleteScoreById(id: Int) {
-        scores.removeAll { it.id == id }
+        scores.update { list -> list.filterNot { it.id == id } }
     }
 
-    override suspend fun deleteAllScores() = scores.clear()
+    override suspend fun deleteAllScores() {
+        scores.value = emptyList()
+    }
 }
 
 /** In-memory [CategoryDao]; pass [initial] to start from an already seeded database. */
 class FakeCategoryDao(initial: List<CategoryEntity> = emptyList()) : CategoryDao {
 
-    private val categories = mutableListOf<CategoryEntity>()
-    private var nextId = 1
+    private val categories = MutableStateFlow(
+        initial.mapIndexed { index, category -> if (category.id == 0) category.copy(id = index + 1) else category }
+    )
 
-    init {
-        initial.forEach { categories.add(if (it.id == 0) it.copy(id = nextId++) else it) }
-    }
-
-    override suspend fun getAllCategories(): List<CategoryEntity> = categories.toList()
+    override fun observeAllCategories(): Flow<List<CategoryEntity>> = categories
 }
 
 class FakeGameResultDao : GameResultDao {

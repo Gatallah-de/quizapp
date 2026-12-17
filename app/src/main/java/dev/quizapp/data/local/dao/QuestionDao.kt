@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Update
 
 import dev.quizapp.data.local.entity.QuestionEntity
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Room data access object for the `questions` table.
@@ -42,4 +43,8 @@ interface QuestionDao {
     /** Returns every stored question. */
     @Query("SELECT * FROM questions")
     suspend fun getAllQuestions(): List<QuestionEntity>
+
+    /** Emits every stored question now and again after each change to the table. */
+    @Query("SELECT * FROM questions")
+    fun observeAllQuestions(): Flow<List<QuestionEntity>>
 }

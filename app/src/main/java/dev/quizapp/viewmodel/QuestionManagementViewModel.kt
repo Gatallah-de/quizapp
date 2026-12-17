@@ -10,18 +10,18 @@ import dev.quizapp.data.local.database.DatabaseProvider
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.data.repository.CategoryRepository
 import dev.quizapp.data.repository.QuestionRepository
+import dev.quizapp.domain.Difficulty
 import dev.quizapp.utils.filterBy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import dev.quizapp.domain.Difficulty
 
 /**
  * Immutable UI state for the question management (list + form) screens.
  *
- * @property isLoading `true` while questions are being (re-)loaded from the database.
+ * @property isLoading `true` until the questions have been loaded for the first time.
  * @property categories Available question categories, used to populate filter/form dropdowns.
  * @property allQuestions Every question currently stored, unfiltered.
  * @property filteredQuestions The subset of [allQuestions] matching the current
@@ -46,8 +46,10 @@ data class QuestionManagementUiState(
  *
  * State is exposed as a single [QuestionManagementUiState] via [uiState] and
  * mutated through the public functions below, following a unidirectional
- * data flow. Filtering is applied client-side against [QuestionManagementUiState.allQuestions]
- * so it stays responsive without round-tripping to the database on every keystroke.
+ * data flow. Questions and categories are observed from the database, so the
+ * list updates by itself after every insert, update or delete. Filtering is
+ * applied client-side against [QuestionManagementUiState.allQuestions] so it
+ * stays responsive without round-tripping to the database on every keystroke.
  */
 class QuestionManagementViewModel(
     private val questionRepository: QuestionRepository,
@@ -71,34 +73,21 @@ class QuestionManagementViewModel(
     val uiState: StateFlow<QuestionManagementUiState> = _uiState.asStateFlow()
 
     init {
-        loadCategories()
-        loadQuestions()
-    }
-
-    private fun loadCategories() {
         viewModelScope.launch {
-            val categories = categoryRepository.getAllCategories().map { it.name }
-            _uiState.update { it.copy(categories = categories) }
+            categoryRepository.observeCategoryNames().collect { categories ->
+                _uiState.update { it.copy(categories = categories) }
+            }
         }
-    }
-
-    /**
-     * (Re-)loads all questions from the database and re-applies the current filters.
-     */
-    fun loadQuestions() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            applyQuestions(questionRepository.getAllQuestions())
-        }
-    }
-
-    private fun applyQuestions(questions: List<QuestionEntity>) {
-        _uiState.update { state ->
-            state.copy(
-                isLoading = false,
-                allQuestions = questions,
-                filteredQuestions = questions.filterBy(state.selectedCategory, state.selectedDifficulty, state.searchQuery)
-            )
+            questionRepository.observeAllQuestions().collect { questions ->
+                _uiState.update { state ->
+                    state.copy(
+                        isLoading = false,
+                        allQuestions = questions,
+                        filteredQuestions = questions.filterBy(state.selectedCategory, state.selectedDifficulty, state.searchQuery)
+                    )
+                }
+            }
         }
     }
 
@@ -138,14 +127,9 @@ class QuestionManagementViewModel(
         }
     }
 
-    /**
-     * Deletes [question] and reloads the list.
-     */
+    /** Deletes [question]; the list updates through the observed questions. */
     fun deleteQuestion(question: QuestionEntity) {
-        viewModelScope.launch {
-            questionRepository.deleteQuestion(question)
-            loadQuestions()
-        }
+        viewModelScope.launch { questionRepository.deleteQuestion(question) }
     }
 
     /**
@@ -153,10 +137,7 @@ class QuestionManagementViewModel(
      * first created, so the list stays empty until the user restores it.
      */
     fun deleteAllQuestions() {
-        viewModelScope.launch {
-            questionRepository.deleteAllQuestions()
-            loadQuestions()
-        }
+        viewModelScope.launch { questionRepository.deleteAllQuestions() }
     }
 
     /**
@@ -165,20 +146,17 @@ class QuestionManagementViewModel(
      * the user added themselves.
      */
     fun restoreInitialQuestions() {
-        viewModelScope.launch {
-            applyQuestions(questionRepository.restoreSeedQuestions())
-        }
+        viewModelScope.launch { questionRepository.restoreSeedQuestions() }
     }
 
     /**
      * Creates or updates [question], depending on whether it already has a
-     * persisted id (`0` means "new"), and reloads the list afterwards.
+     * persisted id (`0` means "new").
      */
     fun saveQuestion(question: QuestionEntity) {
         viewModelScope.launch {
             if (question.id == 0) questionRepository.insertQuestion(question)
             else questionRepository.updateQuestion(question)
-            loadQuestions()
         }
     }
 }

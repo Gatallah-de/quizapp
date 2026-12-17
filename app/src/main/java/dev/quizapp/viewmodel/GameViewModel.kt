@@ -15,14 +15,14 @@ import dev.quizapp.domain.Difficulty
 import dev.quizapp.domain.GameMode
 import dev.quizapp.domain.QuizRound
 import dev.quizapp.utils.filterBy
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * UI state of the setup, game and result screens of one game mode.
@@ -89,8 +89,9 @@ class GameViewModel(
 
     init {
         viewModelScope.launch {
-            val categories = categoryRepository.getAllCategories().map { it.name }
-            _uiState.update { it.copy(categories = categories) }
+            categoryRepository.observeCategoryNames().collect { categories ->
+                _uiState.update { it.copy(categories = categories) }
+            }
         }
     }
 

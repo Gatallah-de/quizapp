@@ -47,15 +47,27 @@ class ScoreboardViewModelTest {
     }
 
     @Test
-    fun `loadScores filters by mode`() = runTest {
+    fun `selectMode filters by mode`() = runTest {
         seedScores()
         val viewModel = createViewModel()
 
-        viewModel.loadScores(GameMode.SINGLEPLAYER)
+        viewModel.selectMode(GameMode.SINGLEPLAYER)
 
         val state = viewModel.uiState.value
         assertEquals(GameMode.SINGLEPLAYER, state.selectedMode)
         assertEquals(listOf("Carol", "Alice"), state.scores.map { it.playerName })
+    }
+
+    @Test
+    fun `a score saved while the scoreboard is open appears without reloading`() = runTest {
+        seedScores()
+        val viewModel = createViewModel()
+        viewModel.selectMode(GameMode.MULTIPLAYER)
+
+        scoreDao.insertScore(testScore(playerName = "Dave", score = 10, mode = GameMode.MULTIPLAYER))
+        scoreDao.insertScore(testScore(playerName = "Erin", score = 1, mode = GameMode.SINGLEPLAYER))
+
+        assertEquals(listOf("Dave", "Bob"), viewModel.uiState.value.scores.map { it.playerName })
     }
 
     @Test

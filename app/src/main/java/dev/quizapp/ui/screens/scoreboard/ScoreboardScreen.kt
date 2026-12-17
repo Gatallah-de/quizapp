@@ -45,10 +45,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import dev.quizapp.data.local.entity.ScoreEntity
+import dev.quizapp.domain.GameMode
 import dev.quizapp.ui.components.ConfirmDialog
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.ScoreboardViewModel
-import dev.quizapp.domain.GameMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +98,7 @@ fun ScoreboardScreen(
                 items(modes) { mode ->
                     FilterChip(
                         selected = state.selectedMode == mode,
-                        onClick = { viewModel.loadScores(mode) },
+                        onClick = { viewModel.selectMode(mode) },
                         label = { Text(mode?.label ?: "Alle") }
                     )
                 }

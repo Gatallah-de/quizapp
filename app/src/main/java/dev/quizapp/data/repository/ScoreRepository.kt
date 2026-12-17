@@ -6,6 +6,7 @@ import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.domain.GameMode
 import dev.quizapp.domain.QuizRound
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Mediates access to persisted [ScoreEntity] data.
@@ -53,19 +54,12 @@ class ScoreRepository(
     }
 
     /**
-     * Returns all scores ordered from highest to lowest points.
+     * Emits the scores to show on the scoreboard, highest points first: all
+     * scores when [mode] is `null`, otherwise only those of that mode. Emits
+     * again whenever scores are added or deleted.
      */
-    suspend fun getScoresSortedByScore(): List<ScoreEntity> {
-        return scoreDao.getScoresSortedByScore()
-    }
-
-    /**
-     * Returns all scores recorded for the given game [mode]
-     * (e.g. "singleplayer" or "multiplayer").
-     */
-    suspend fun getScoresByMode(mode: GameMode): List<ScoreEntity> {
-        return scoreDao.getScoresByMode(mode)
-    }
+    fun observeScores(mode: GameMode?): Flow<List<ScoreEntity>> =
+        if (mode == null) scoreDao.observeScoresSortedByScore() else scoreDao.observeScoresByMode(mode)
 
     /**
      * Returns the score with the given [id], or `null` if none exists.

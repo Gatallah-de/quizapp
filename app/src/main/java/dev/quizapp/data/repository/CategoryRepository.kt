@@ -2,6 +2,8 @@ package dev.quizapp.data.repository
 
 import dev.quizapp.data.local.dao.CategoryDao
 import dev.quizapp.data.local.entity.CategoryEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * Mediates access to persisted [CategoryEntity] data.
@@ -17,10 +19,7 @@ class CategoryRepository(
     private val categoryDao: CategoryDao
 ) {
 
-    /**
-     * Returns all categories currently stored in the database.
-     */
-    suspend fun getAllCategories(): List<CategoryEntity> {
-        return categoryDao.getAllCategories()
-    }
+    /** Emits the names of all stored categories, and again whenever they change. */
+    fun observeCategoryNames(): Flow<List<String>> =
+        categoryDao.observeAllCategories().map { categories -> categories.map { it.name } }
 }

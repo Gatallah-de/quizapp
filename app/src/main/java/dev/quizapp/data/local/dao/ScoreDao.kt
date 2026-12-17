@@ -7,6 +7,7 @@ import androidx.room.Query
 
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.domain.GameMode
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Room data access object for the `scores` table.
@@ -21,13 +22,13 @@ interface ScoreDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertScore(score: ScoreEntity): Long
 
-    /** Returns every stored score, ordered from highest to lowest points. */
+    /** Emits every stored score, highest points first, and again after each change. */
     @Query("SELECT * FROM scores ORDER BY score DESC")
-    suspend fun getScoresSortedByScore(): List<ScoreEntity>
+    fun observeScoresSortedByScore(): Flow<List<ScoreEntity>>
 
-    /** Returns all scores for the given game [mode], ordered from highest to lowest points. */
+    /** Emits the scores of the given game [mode], highest points first, and again after each change. */
     @Query("SELECT * FROM scores WHERE mode = :mode ORDER BY score DESC")
-    suspend fun getScoresByMode(mode: GameMode): List<ScoreEntity>
+    fun observeScoresByMode(mode: GameMode): Flow<List<ScoreEntity>>
 
     /** Returns the score with the given [id], or `null` if none exists. */
     @Query("SELECT * FROM scores WHERE id = :id")

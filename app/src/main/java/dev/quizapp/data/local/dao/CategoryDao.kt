@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 
 import dev.quizapp.data.local.entity.CategoryEntity
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Room data access object for the `categories` table.
@@ -14,7 +15,7 @@ import dev.quizapp.data.local.entity.CategoryEntity
 @Dao
 interface CategoryDao {
 
-    /** Returns every stored category. */
+    /** Emits every stored category now and again after each change to the table. */
     @Query("SELECT * FROM categories")
-    suspend fun getAllCategories(): List<CategoryEntity>
+    fun observeAllCategories(): Flow<List<CategoryEntity>>
 }
