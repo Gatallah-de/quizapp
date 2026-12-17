@@ -30,7 +30,7 @@ class MultiplayerViewModelTest {
     private val questionDao = FakeQuestionDao()
     private val scoreDao = FakeScoreDao()
     private val gameResultDao = FakeGameResultDao()
-    private val categoryDao = FakeCategoryDao()
+    private val categoryDao = FakeCategoryDao(SeedData.sampleCategories)
 
     private lateinit var viewModel: MultiplayerViewModel
 

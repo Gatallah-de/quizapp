@@ -110,7 +110,7 @@ class MultiplayerViewModel(
 
     private fun loadCategories() {
         viewModelScope.launch {
-            val categories = categoryRepository.ensureSeeded().map { it.name }
+            val categories = categoryRepository.getAllCategories().map { it.name }
             _uiState.update { it.copy(categories = categories) }
         }
     }
@@ -118,7 +118,7 @@ class MultiplayerViewModel(
     /**
      * Starts a new multiplayer round for [playerNames].
      *
-     * Loads (and seeds, if necessary) all questions, filters them by
+     * Loads all questions, filters them by
      * [category]/[difficulty] (falling back to the unfiltered pool if the
      * filter matches nothing), then randomly picks enough questions for
      * [questionsPerPlayer] questions per player and trims the result down to
@@ -131,7 +131,7 @@ class MultiplayerViewModel(
         // before the new questions have loaded.
         _uiState.update { MultiplayerUiState(isLoading = true, categories = it.categories) }
         viewModelScope.launch {
-            val all = questionRepository.ensureSeeded()
+            val all = questionRepository.getAllQuestions()
             val pool = all.filterBy(category, difficulty).ifEmpty { all }
             // Trim to a multiple of the player count so every player answers equally many questions.
             val questions = pool.shuffled()

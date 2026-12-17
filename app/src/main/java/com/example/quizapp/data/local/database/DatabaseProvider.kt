@@ -31,6 +31,7 @@ object DatabaseProvider {
                 "quiz_database"
             )
                 .fallbackToDestructiveMigration()
+                .addCallback(SeedDatabaseCallback)
                 .build()
                 .also { INSTANCE = it }
         }

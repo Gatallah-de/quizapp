@@ -21,7 +21,7 @@ class QuestionManagementViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val questionDao = FakeQuestionDao()
-    private val categoryDao = FakeCategoryDao()
+    private val categoryDao = FakeCategoryDao(SeedData.sampleCategories)
 
     private fun createViewModel() = QuestionManagementViewModel(
         QuestionRepository(questionDao),
@@ -139,5 +139,19 @@ class QuestionManagementViewModelTest {
 
         assertEquals(existing, viewModel.getQuestionById(existing.id))
         assertNull(viewModel.getQuestionById(-1))
+    }
+
+    @Test
+    fun `deleteAllQuestions stays empty after reloading`() = runTest {
+        seedQuestions()
+        val viewModel = createViewModel()
+
+        viewModel.deleteAllQuestions()
+        viewModel.loadQuestions()
+        val reopened = createViewModel()
+
+        assertTrue(viewModel.uiState.value.allQuestions.isEmpty())
+        assertTrue(reopened.uiState.value.allQuestions.isEmpty())
+        assertTrue(questionDao.getAllQuestions().isEmpty())
     }
 }

@@ -93,7 +93,7 @@ class SingleplayerViewModel(
 
     private fun loadCategories() {
         viewModelScope.launch {
-            val categories = categoryRepository.ensureSeeded().map { it.name }
+            val categories = categoryRepository.getAllCategories().map { it.name }
             _uiState.update { it.copy(categories = categories) }
         }
     }
@@ -101,7 +101,7 @@ class SingleplayerViewModel(
     /**
      * Starts a new singleplayer round for [playerName].
      *
-     * Loads (and seeds, if necessary) all questions, filters them by
+     * Loads all questions, filters them by
      * [category]/[difficulty] and picks [questionCount] of them at random.
      * If the filter yields no matches, falls back to a random selection from
      * all questions; if none exist at all, [SingleplayerUiState.noQuestionsFound]
@@ -112,7 +112,7 @@ class SingleplayerViewModel(
         // before the new questions have loaded.
         _uiState.update { SingleplayerUiState(isLoading = true, categories = it.categories) }
         viewModelScope.launch {
-            val all = questionRepository.ensureSeeded()
+            val all = questionRepository.getAllQuestions()
             val filtered = all.filterBy(category, difficulty).shuffled().take(questionCount)
             val questions = filtered.ifEmpty { all.shuffled().take(questionCount) }
 

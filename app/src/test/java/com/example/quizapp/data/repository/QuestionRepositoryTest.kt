@@ -21,38 +21,8 @@ class QuestionRepositoryTest {
     }
 
     @Test
-    fun `ensureSeeded populates an empty database with the sample questions`() = runTest {
-        val questions = repository.ensureSeeded()
-
-        assertEquals(SeedData.sampleQuestions.size, questions.size)
-        assertEquals(
-            SeedData.sampleQuestions.map { it.question },
-            questions.map { it.question }
-        )
-    }
-
-    @Test
-    fun `ensureSeeded does not reseed an already seeded database`() = runTest {
-        repository.ensureSeeded()
-
-        val questions = repository.ensureSeeded()
-
-        assertEquals(SeedData.sampleQuestions.size, questions.size)
-    }
-
-    @Test
-    fun `ensureSeeded does not reseed after a question was deleted`() = runTest {
-        repository.ensureSeeded()
-        repository.deleteQuestion(dao.getAllQuestions().first())
-
-        val questions = repository.ensureSeeded()
-
-        assertEquals(SeedData.sampleQuestions.size - 1, questions.size)
-    }
-
-    @Test
     fun `restoreSeedQuestions brings back only the missing seed questions`() = runTest {
-        repository.ensureSeeded()
+        dao.insertQuestions(SeedData.sampleQuestions)
         val deleted = dao.getAllQuestions().first()
         repository.deleteQuestion(deleted)
 
@@ -64,7 +34,7 @@ class QuestionRepositoryTest {
 
     @Test
     fun `restoreSeedQuestions does not duplicate seed questions that are still present`() = runTest {
-        repository.ensureSeeded()
+        dao.insertQuestions(SeedData.sampleQuestions)
 
         val questions = repository.restoreSeedQuestions()
 

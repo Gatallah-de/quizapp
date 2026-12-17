@@ -21,24 +21,8 @@ class CategoryRepositoryTest {
     }
 
     @Test
-    fun `ensureSeeded populates an empty database with the sample categories`() = runTest {
-        val categories = repository.ensureSeeded()
-
-        assertEquals(SeedData.sampleCategories.map { it.name }, categories.map { it.name })
-    }
-
-    @Test
-    fun `ensureSeeded does not duplicate existing categories`() = runTest {
-        repository.ensureSeeded()
-
-        val categories = repository.ensureSeeded()
-
-        assertEquals(SeedData.sampleCategories.size, categories.size)
-    }
-
-    @Test
     fun `categoryExists matches case-insensitively`() = runTest {
-        repository.ensureSeeded()
+        dao.insertCategories(SeedData.sampleCategories)
 
         assertTrue(repository.categoryExists("gEoGrAphY"))
         assertFalse(repository.categoryExists("Music"))

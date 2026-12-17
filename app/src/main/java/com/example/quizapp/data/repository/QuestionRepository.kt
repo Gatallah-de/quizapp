@@ -8,7 +8,7 @@ import com.example.quizapp.data.local.entity.QuestionEntity
  * Mediates access to persisted [QuestionEntity] data for question management.
  *
  * Provides full CRUD access used by the question management screens, as
- * well as seeding of default sample questions on first launch. For
+ * well as restoring the default sample questions on request. For
  * gameplay-focused reads (e.g. random selection), see [GameRepository].
  *
  * @property questionDao Room DAO used for the actual database access.
@@ -100,22 +100,5 @@ class QuestionRepository(
             questionDao.insertQuestions(missing)
         }
         return questionDao.getAllQuestions()
-    }
-
-    /**
-     * Ensures the database contains at least the default set of sample questions.
-     *
-     * If no questions are present yet, [SeedData.sampleQuestions] is
-     * inserted. Safe to call on every app start.
-     *
-     * @return the full list of questions after seeding (if it was needed).
-     */
-    suspend fun ensureSeeded(): List<QuestionEntity> {
-        var questions = questionDao.getAllQuestions()
-        if (questions.isEmpty()) {
-            questionDao.insertQuestions(SeedData.sampleQuestions)
-            questions = questionDao.getAllQuestions()
-        }
-        return questions
     }
 }

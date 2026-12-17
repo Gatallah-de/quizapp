@@ -99,10 +99,15 @@ class FakeScoreDao : ScoreDao {
         scores.sortedByDescending { it.date }
 }
 
-class FakeCategoryDao : CategoryDao {
+/** In-memory [CategoryDao]; pass [initial] to start from an already seeded database. */
+class FakeCategoryDao(initial: List<CategoryEntity> = emptyList()) : CategoryDao {
 
     private val categories = mutableListOf<CategoryEntity>()
     private var nextId = 1
+
+    init {
+        initial.forEach { categories.add(if (it.id == 0) it.copy(id = nextId++) else it) }
+    }
 
     override suspend fun insertCategory(category: CategoryEntity) {
         categories.add(if (category.id == 0) category.copy(id = nextId++) else category)

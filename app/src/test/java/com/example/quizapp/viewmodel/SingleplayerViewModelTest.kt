@@ -30,7 +30,7 @@ class SingleplayerViewModelTest {
     private val questionDao = FakeQuestionDao()
     private val scoreDao = FakeScoreDao()
     private val gameResultDao = FakeGameResultDao()
-    private val categoryDao = FakeCategoryDao()
+    private val categoryDao = FakeCategoryDao(SeedData.sampleCategories)
 
     private lateinit var viewModel: SingleplayerViewModel
 
@@ -228,6 +228,14 @@ class SingleplayerViewModelTest {
         advanceUntilIdle()
         assertEquals("Bob", slowViewModel.uiState.value.playerName)
         assertTrue(slowViewModel.uiState.value.gameStarted)
+    }
+
+    @Test
+    fun `startGame with an empty question table reports no questions and does not reseed`() = runTest {
+        viewModel.startGame("Alice", "Alle", "Alle", 5)
+
+        assertTrue(viewModel.uiState.value.noQuestionsFound)
+        assertTrue(questionDao.getAllQuestions().isEmpty())
     }
 
     @Test

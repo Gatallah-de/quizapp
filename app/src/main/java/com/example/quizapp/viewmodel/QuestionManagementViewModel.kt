@@ -77,19 +77,18 @@ class QuestionManagementViewModel(
 
     private fun loadCategories() {
         viewModelScope.launch {
-            val categories = categoryRepository.ensureSeeded().map { it.name }
+            val categories = categoryRepository.getAllCategories().map { it.name }
             _uiState.update { it.copy(categories = categories) }
         }
     }
 
     /**
-     * (Re-)loads all questions from the database (seeding sample data first
-     * if the table is empty) and re-applies the current filters.
+     * (Re-)loads all questions from the database and re-applies the current filters.
      */
     fun loadQuestions() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            applyQuestions(questionRepository.ensureSeeded())
+            applyQuestions(questionRepository.getAllQuestions())
         }
     }
 
@@ -150,15 +149,13 @@ class QuestionManagementViewModel(
     }
 
     /**
-     * Deletes every question. Updates the state directly with an empty list
-     * instead of via [loadQuestions], since that would call `ensureSeeded()`
-     * and immediately re-insert the sample questions.
+     * Deletes every question. Sample data is only seeded when the database is
+     * first created, so the list stays empty until the user restores it.
      */
     fun deleteAllQuestions() {
         viewModelScope.launch {
             questionRepository.deleteAllQuestions()
-            // Not via loadQuestions(): ensureSeeded() would immediately restore the sample questions.
-            applyQuestions(emptyList())
+            loadQuestions()
         }
     }
 
