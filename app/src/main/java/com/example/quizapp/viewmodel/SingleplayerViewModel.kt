@@ -155,9 +155,13 @@ class SingleplayerViewModel(
     /**
      * Advances to the next question, or finishes and persists the round if
      * the last question has already been answered.
+     *
+     * Ignored once the round is finished, so a repeated tap on the last
+     * question's button cannot persist the round twice.
      */
     fun nextQuestion() {
         val state = _uiState.value
+        if (state.isFinished) return
         val next = state.currentIndex + 1
         if (next >= state.questions.size) {
             saveScore(state)

@@ -207,6 +207,19 @@ class MultiplayerViewModelTest {
     }
 
     @Test
+    fun `a repeated nextQuestion after the last question saves the results only once`() = runTest {
+        startTwoPlayerGame(questionsPerPlayer = 1)
+        viewModel.selectAnswer("A")
+        viewModel.nextQuestion()
+        viewModel.selectAnswer("A")
+
+        viewModel.nextQuestion()
+        viewModel.nextQuestion()
+
+        assertEquals(2, scoreDao.getAllScores().size)
+    }
+
+    @Test
     fun `unanswered questions are saved as incorrect with an empty answer`() = runTest {
         startTwoPlayerGame(questionsPerPlayer = 1)
         viewModel.selectAnswer("A")

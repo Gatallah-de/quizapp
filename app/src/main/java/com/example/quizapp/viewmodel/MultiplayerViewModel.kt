@@ -182,9 +182,13 @@ class MultiplayerViewModel(
      * Advances to the next question (and thus the next player's turn), or
      * finishes and persists every player's result if the last question has
      * already been answered.
+     *
+     * Ignored once the round is finished, so a repeated tap on the last
+     * question's button cannot persist the results twice.
      */
     fun nextQuestion() {
         val state = _uiState.value
+        if (state.isFinished) return
         val next = state.currentIndex + 1
         if (next >= state.questions.size) {
             saveScores(state)

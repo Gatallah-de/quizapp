@@ -175,6 +175,19 @@ class SingleplayerViewModelTest {
     }
 
     @Test
+    fun `a repeated nextQuestion after the last question saves the round only once`() = runTest {
+        startTwoQuestionGame()
+        viewModel.selectAnswer("A")
+        viewModel.nextQuestion()
+        viewModel.selectAnswer("A")
+
+        viewModel.nextQuestion()
+        viewModel.nextQuestion()
+
+        assertEquals(1, scoreDao.getAllScores().size)
+    }
+
+    @Test
     fun `unanswered questions are saved as incorrect with an empty answer`() = runTest {
         startTwoQuestionGame()
         viewModel.selectAnswer("A")
