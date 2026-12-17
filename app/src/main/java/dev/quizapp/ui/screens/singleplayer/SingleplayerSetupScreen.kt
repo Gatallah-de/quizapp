@@ -2,7 +2,6 @@ package dev.quizapp.ui.screens.singleplayer
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -29,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.R
 import dev.quizapp.domain.Difficulty
+import dev.quizapp.ui.components.LabeledRadioButton
 import dev.quizapp.ui.labelRes
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.GameViewModel
@@ -89,18 +87,22 @@ fun SingleplayerSetupScreen(
 
             Text(stringResource(R.string.label_category), style = MaterialTheme.typography.labelLarge)
             categories.forEach { cat ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = selectedCategory == cat, onClick = { selectedCategory = cat })
-                    Text(cat ?: stringResource(R.string.filter_all))
-                }
+                LabeledRadioButton(
+                    label = cat ?: stringResource(R.string.filter_all),
+                    selected = selectedCategory == cat,
+                    onSelect = { selectedCategory = cat },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             Text(stringResource(R.string.label_difficulty), style = MaterialTheme.typography.labelLarge)
             difficulties.forEach { diff ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = selectedDifficulty == diff, onClick = { selectedDifficulty = diff })
-                    Text(diff?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.filter_all))
-                }
+                LabeledRadioButton(
+                    label = diff?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.filter_all),
+                    selected = selectedDifficulty == diff,
+                    onSelect = { selectedDifficulty = diff },
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
 
             OutlinedTextField(

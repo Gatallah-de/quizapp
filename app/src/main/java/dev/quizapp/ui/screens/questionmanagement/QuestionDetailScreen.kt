@@ -24,7 +24,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,10 +42,11 @@ import androidx.navigation.NavController
 import dev.quizapp.R
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.domain.Difficulty
+import dev.quizapp.ui.components.LabeledRadioButton
 import dev.quizapp.ui.labelRes
 import dev.quizapp.ui.messageRes
-import dev.quizapp.utils.ValidationError
 import dev.quizapp.utils.QuestionValidator
+import dev.quizapp.utils.ValidationError
 import dev.quizapp.utils.correctAnswerKey
 import dev.quizapp.viewmodel.QuestionManagementViewModel
 
@@ -168,13 +168,11 @@ private fun QuestionForm(
             Text(stringResource(R.string.question_correct_answer), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("A", "B", "C", "D").forEach { key ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(
-                            selected = correctAnswer == key,
-                            onClick = { correctAnswer = key }
-                        )
-                        Text(key)
-                    }
+                    LabeledRadioButton(
+                        label = key,
+                        selected = correctAnswer == key,
+                        onSelect = { correctAnswer = key }
+                    )
                 }
             }
 
