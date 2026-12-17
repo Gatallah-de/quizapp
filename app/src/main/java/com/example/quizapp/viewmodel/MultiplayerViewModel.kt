@@ -118,13 +118,12 @@ class MultiplayerViewModel(
     /**
      * Starts a new multiplayer round for [playerNames].
      *
-     * Loads all questions, filters them by
-     * [category]/[difficulty] (falling back to the unfiltered pool if the
-     * filter matches nothing), then randomly picks enough questions for
-     * [questionsPerPlayer] questions per player and trims the result down to
-     * a multiple of the player count so every player answers equally many
-     * questions. If no questions are available at all,
-     * [MultiplayerUiState.noQuestionsFound] is set instead of starting the game.
+     * Loads all questions, filters them by [category]/[difficulty], then
+     * randomly picks enough questions for [questionsPerPlayer] questions per
+     * player and trims the result down to a multiple of the player count so
+     * every player answers equally many questions. If too few questions
+     * match for even one round, [MultiplayerUiState.noQuestionsFound] is set
+     * instead of starting the game.
      */
     fun startGame(playerNames: List<String>, category: String, difficulty: String, questionsPerPlayer: Int) {
         // Clear the previous round right away: the game screen reacts to isFinished
@@ -132,7 +131,7 @@ class MultiplayerViewModel(
         _uiState.update { MultiplayerUiState(isLoading = true, categories = it.categories) }
         viewModelScope.launch {
             val all = questionRepository.getAllQuestions()
-            val pool = all.filterBy(category, difficulty).ifEmpty { all }
+            val pool = all.filterBy(category, difficulty)
             // Trim to a multiple of the player count so every player answers equally many questions.
             val questions = pool.shuffled()
                 .take(questionsPerPlayer * playerNames.size)

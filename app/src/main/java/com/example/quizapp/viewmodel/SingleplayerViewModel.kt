@@ -103,9 +103,9 @@ class SingleplayerViewModel(
      *
      * Loads all questions, filters them by
      * [category]/[difficulty] and picks [questionCount] of them at random.
-     * If the filter yields no matches, falls back to a random selection from
-     * all questions; if none exist at all, [SingleplayerUiState.noQuestionsFound]
-     * is set instead of starting the game.
+     * If nothing matches the filter, [SingleplayerUiState.noQuestionsFound]
+     * is set instead of starting the game, so the player can change the
+     * settings rather than silently getting questions they did not choose.
      */
     fun startGame(playerName: String, category: String, difficulty: String, questionCount: Int) {
         // Clear the previous round right away: the game screen reacts to isFinished
@@ -113,8 +113,7 @@ class SingleplayerViewModel(
         _uiState.update { SingleplayerUiState(isLoading = true, categories = it.categories) }
         viewModelScope.launch {
             val all = questionRepository.getAllQuestions()
-            val filtered = all.filterBy(category, difficulty).shuffled().take(questionCount)
-            val questions = filtered.ifEmpty { all.shuffled().take(questionCount) }
+            val questions = all.filterBy(category, difficulty).shuffled().take(questionCount)
 
             if (questions.isEmpty()) {
                 _uiState.update { it.copy(isLoading = false, noQuestionsFound = true) }

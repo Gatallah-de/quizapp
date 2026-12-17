@@ -95,14 +95,15 @@ class MultiplayerViewModelTest {
     }
 
     @Test
-    fun `startGame falls back to all questions when nothing matches the filter`() = runTest {
+    fun `startGame reports no questions when nothing matches the filter`() = runTest {
         seedQuestions()
 
         viewModel.startGame(listOf("Alice", "Bob"), "Math", "Hard", 2)
 
         val state = viewModel.uiState.value
-        assertTrue(state.gameStarted)
-        assertEquals(4, state.questions.size)
+        assertFalse(state.gameStarted)
+        assertTrue(state.noQuestionsFound)
+        assertTrue(state.questions.isEmpty())
     }
 
     @Test
