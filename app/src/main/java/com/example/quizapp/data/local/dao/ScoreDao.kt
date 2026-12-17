@@ -45,6 +45,10 @@ interface ScoreDao {
     @Query("SELECT COUNT(*) FROM scores")
     suspend fun getTotalGamesPlayed(): Int
 
+    /** Returns the score with the given [id], or `null` if none exists. */
+    @Query("SELECT * FROM scores WHERE id = :id")
+    suspend fun getScoreById(id: Int): ScoreEntity?
+
     /** Deletes the score with the given [id]. */
     @Query("DELETE FROM scores WHERE id = :id")
     suspend fun deleteScoreById(id: Int)

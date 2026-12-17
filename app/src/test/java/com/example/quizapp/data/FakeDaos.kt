@@ -89,6 +89,8 @@ class FakeScoreDao : ScoreDao {
 
     override suspend fun getTotalGamesPlayed(): Int = scores.size
 
+    override suspend fun getScoreById(id: Int): ScoreEntity? = scores.find { it.id == id }
+
     override suspend fun deleteScoreById(id: Int) {
         scores.removeAll { it.id == id }
     }

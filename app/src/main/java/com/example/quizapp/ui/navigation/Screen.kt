@@ -13,8 +13,9 @@ sealed class Screen(val route: String) {
         fun route(questionId: Int) = "question_detail/$questionId"
     }
     object Scoreboard : Screen("scoreboard")
-    object ScoreDetail : Screen("score_detail/{scoreId}/{playerName}/{score}") {
-        fun route(scoreId: Int, playerName: String, score: Int) =
-            "score_detail/$scoreId/${playerName.replace("/", "-")}/$score"
+    // Only the id travels in the route: free-text player names (e.g. containing
+    // "?" or "#") would break route matching. The detail screen loads the rest.
+    object ScoreDetail : Screen("score_detail/{scoreId}") {
+        fun route(scoreId: Int) = "score_detail/$scoreId"
     }
 }

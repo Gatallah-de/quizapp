@@ -134,17 +134,11 @@ fun AppNavHost(
             }
             composable(
                 route = Screen.ScoreDetail.route,
-                arguments = listOf(
-                    navArgument("scoreId") { type = NavType.IntType },
-                    navArgument("playerName") { type = NavType.StringType },
-                    navArgument("score") { type = NavType.IntType }
-                )
+                arguments = listOf(navArgument("scoreId") { type = NavType.IntType })
             ) { backStackEntry ->
                 ScoreDetailScreen(
                     navController = navController,
-                    scoreId = backStackEntry.arguments?.getInt("scoreId") ?: 0,
-                    playerName = backStackEntry.arguments?.getString("playerName") ?: "",
-                    score = backStackEntry.arguments?.getInt("score") ?: 0
+                    scoreId = backStackEntry.arguments?.getInt("scoreId") ?: 0
                 )
             }
         }

@@ -48,8 +48,6 @@ import com.example.quizapp.viewmodel.ScoreDetailViewModel
 fun ScoreDetailScreen(
     navController: NavController,
     scoreId: Int,
-    playerName: String,
-    score: Int,
     viewModel: ScoreDetailViewModel = viewModel(factory = ScoreDetailViewModel.Factory)
 ) {
     LaunchedEffect(scoreId) { viewModel.loadResults(scoreId) }
@@ -58,7 +56,7 @@ fun ScoreDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Details: $playerName") },
+                title = { Text("Details: ${state.playerName}") },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Zurück")

@@ -121,7 +121,7 @@ fun ScoreboardScreen(
                         ScoreItem(
                             score = score,
                             onDelete = { viewModel.deleteScore(score) },
-                            onClick = { navController.navigate(Screen.ScoreDetail.route(score.id, score.playerName, score.score)) }
+                            onClick = { navController.navigate(Screen.ScoreDetail.route(score.id)) }
                         )
                     }
                 }

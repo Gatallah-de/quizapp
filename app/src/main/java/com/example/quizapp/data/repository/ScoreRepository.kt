@@ -73,6 +73,13 @@ class ScoreRepository(
     }
 
     /**
+     * Returns the score with the given [id], or `null` if none exists.
+     */
+    suspend fun getScoreById(id: Int): ScoreEntity? {
+        return scoreDao.getScoreById(id)
+    }
+
+    /**
      * Deletes the score with the given [id].
      */
     suspend fun deleteScoreById(id: Int) {
