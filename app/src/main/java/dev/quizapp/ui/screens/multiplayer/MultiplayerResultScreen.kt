@@ -28,6 +28,7 @@ import androidx.navigation.NavController
 import dev.quizapp.R
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.GameViewModel
+import kotlin.math.roundToInt
 
 @Composable
 fun MultiplayerResultScreen(
@@ -63,7 +64,7 @@ fun MultiplayerResultScreen(
         Spacer(modifier = Modifier.height(32.dp))
 
         ranking.forEachIndexed { place, (name, score) ->
-            val percent = if (perPlayer > 0) (score * 100) / perPlayer else 0
+            val percent = if (perPlayer > 0) (score * 100f / perPlayer).roundToInt() else 0
             Card(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),

@@ -25,6 +25,7 @@ import androidx.navigation.NavController
 import dev.quizapp.R
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.GameViewModel
+import kotlin.math.roundToInt
 
 @Composable
 fun SingleplayerResultScreen(
@@ -34,7 +35,7 @@ fun SingleplayerResultScreen(
     val state by viewModel.uiState.collectAsState()
     val total = state.questions.size
     val score = state.scores.firstOrNull() ?: 0
-    val percent = if (total > 0) (score * 100) / total else 0
+    val percent = if (total > 0) (score * 100f / total).roundToInt() else 0
 
     Column(
         modifier = Modifier
