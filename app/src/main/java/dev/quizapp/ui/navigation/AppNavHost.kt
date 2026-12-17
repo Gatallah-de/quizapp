@@ -1,5 +1,6 @@
 package dev.quizapp.ui.navigation
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -107,7 +108,9 @@ fun AppNavHost(
             NavHost(
                 navController = navController,
                 startDestination = Screen.Home.route,
-                modifier = Modifier.padding(innerPadding)
+                // Consume what the root scaffold already padded, so the screens' own
+                // scaffolds and top bars don't add the status bar inset a second time.
+                modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
             ) {
                 composable(Screen.Home.route) {
                     HomeScreen(
