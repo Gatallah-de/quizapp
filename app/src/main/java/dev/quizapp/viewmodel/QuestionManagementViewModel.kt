@@ -181,13 +181,4 @@ class QuestionManagementViewModel(
             loadQuestions()
         }
     }
-
-    /**
-     * Looks up a single question by [id] from the already-loaded
-     * [QuestionManagementUiState.allQuestions] (no database access).
-     *
-     * Used by the question detail/edit screen to pre-fill its form.
-     */
-    fun getQuestionById(id: Int): QuestionEntity? =
-        _uiState.value.allQuestions.find { it.id == id }
 }

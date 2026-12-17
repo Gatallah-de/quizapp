@@ -14,14 +14,6 @@ import dev.quizapp.data.local.entity.CategoryEntity
 @Dao
 interface CategoryDao {
 
-    /** Inserts a single [category]. */
-    @Insert
-    suspend fun insertCategory(category: CategoryEntity)
-
-    /** Inserts multiple [categories] at once (e.g. when seeding default data). */
-    @Insert
-    suspend fun insertCategories(categories: List<CategoryEntity>)
-
     /** Returns every stored category. */
     @Query("SELECT * FROM categories")
     suspend fun getAllCategories(): List<CategoryEntity>

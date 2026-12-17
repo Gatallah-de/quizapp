@@ -11,8 +11,7 @@ import dev.quizapp.data.local.entity.ScoreEntity
  * Room data access object for the `scores` table.
  *
  * Each row summarizes one finished game round (player, points, mode, date).
- * Accessed through [dev.quizapp.data.repository.ScoreRepository] and
- * [dev.quizapp.data.repository.StatisticsRepository].
+ * Accessed exclusively through [dev.quizapp.data.repository.ScoreRepository].
  */
 @Dao
 interface ScoreDao {
@@ -21,10 +20,6 @@ interface ScoreDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertScore(score: ScoreEntity): Long
 
-    /** Returns every stored score, in no particular order. */
-    @Query("SELECT * FROM scores")
-    suspend fun getAllScores(): List<ScoreEntity>
-
     /** Returns every stored score, ordered from highest to lowest points. */
     @Query("SELECT * FROM scores ORDER BY score DESC")
     suspend fun getScoresSortedByScore(): List<ScoreEntity>
@@ -32,18 +27,6 @@ interface ScoreDao {
     /** Returns all scores for the given game [mode], ordered from highest to lowest points. */
     @Query("SELECT * FROM scores WHERE mode = :mode ORDER BY score DESC")
     suspend fun getScoresByMode(mode: String): List<ScoreEntity>
-
-    /** Returns the highest score ever recorded, or `null` if no scores exist. */
-    @Query("SELECT MAX(score) FROM scores")
-    suspend fun getHighestScore(): Int?
-
-    /** Returns the average score across all recorded games, or `null` if none exist. */
-    @Query("SELECT AVG(score) FROM scores")
-    suspend fun getAverageScore(): Float?
-
-    /** Returns the total number of games played (i.e. the number of stored scores). */
-    @Query("SELECT COUNT(*) FROM scores")
-    suspend fun getTotalGamesPlayed(): Int
 
     /** Returns the score with the given [id], or `null` if none exists. */
     @Query("SELECT * FROM scores WHERE id = :id")
@@ -56,8 +39,4 @@ interface ScoreDao {
     /** Deletes every stored score. */
     @Query("DELETE FROM scores")
     suspend fun deleteAllScores()
-
-    /** Returns the most recently played scores, newest first. */
-    @Query("SELECT * FROM scores ORDER BY date DESC")
-    suspend fun getRecentScores(): List<ScoreEntity>
 }

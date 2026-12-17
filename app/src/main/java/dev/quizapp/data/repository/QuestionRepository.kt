@@ -7,9 +7,9 @@ import dev.quizapp.data.local.entity.QuestionEntity
 /**
  * Mediates access to persisted [QuestionEntity] data for question management.
  *
- * Provides full CRUD access used by the question management screens, as
- * well as restoring the default sample questions on request. For
- * gameplay-focused reads (e.g. random selection), see [GameRepository].
+ * Provides the CRUD access used by the question management screens and the
+ * question loading for both game modes, as well as restoring the default
+ * sample questions on request.
  *
  * @property questionDao Room DAO used for the actual database access.
  */
@@ -22,13 +22,6 @@ class QuestionRepository(
      */
     suspend fun insertQuestion(question: QuestionEntity) {
         questionDao.insertQuestion(question)
-    }
-
-    /**
-     * Inserts multiple [questions] into the database at once.
-     */
-    suspend fun insertQuestions(questions: List<QuestionEntity>) {
-        questionDao.insertQuestions(questions)
     }
 
     /**
@@ -50,34 +43,6 @@ class QuestionRepository(
      */
     suspend fun getAllQuestions(): List<QuestionEntity> {
         return questionDao.getAllQuestions()
-    }
-
-    /**
-     * Returns the question with the given [id], or `null` if none exists.
-     */
-    suspend fun getQuestionById(id: Int): QuestionEntity? {
-        return questionDao.getQuestionById(id)
-    }
-
-    /**
-     * Returns all questions whose text or category matches the given [query].
-     */
-    suspend fun searchQuestions(query: String): List<QuestionEntity> {
-        return questionDao.searchQuestions(query)
-    }
-
-    /**
-     * Returns all questions belonging to the given [category].
-     */
-    suspend fun getQuestionsByCategory(category: String): List<QuestionEntity> {
-        return questionDao.getQuestionsByCategory(category)
-    }
-
-    /**
-     * Returns all questions matching the given [difficulty] level.
-     */
-    suspend fun getQuestionsByDifficulty(difficulty: String): List<QuestionEntity> {
-        return questionDao.getQuestionsByDifficulty(difficulty)
     }
 
     /**

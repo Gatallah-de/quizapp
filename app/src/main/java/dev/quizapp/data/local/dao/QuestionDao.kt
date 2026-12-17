@@ -12,12 +12,9 @@ import dev.quizapp.data.local.entity.QuestionEntity
 /**
  * Room data access object for the `questions` table.
  *
- * Accessed through [dev.quizapp.data.repository.QuestionRepository]
- * (question management) and [dev.quizapp.data.repository.GameRepository]
- * (gameplay). Note: some query methods here (e.g. [getRandomQuestions],
- * [getQuestionsSortedByDifficulty]) are not currently used by any repository,
- * as the equivalent logic is instead applied in Kotlin on the already-loaded
- * list (see [dev.quizapp.data.repository.GameRepository.getRandomQuestions]).
+ * Accessed exclusively through [dev.quizapp.data.repository.QuestionRepository].
+ * Filtering and random selection happen in Kotlin on the loaded list
+ * (see [dev.quizapp.utils.filterBy]).
  */
 @Dao
 interface QuestionDao {
@@ -45,40 +42,4 @@ interface QuestionDao {
     /** Returns every stored question. */
     @Query("SELECT * FROM questions")
     suspend fun getAllQuestions(): List<QuestionEntity>
-
-    /** Returns the question with the given [id], or `null` if none exists. */
-    @Query("SELECT * FROM questions WHERE id = :id")
-    suspend fun getQuestionById(id: Int): QuestionEntity?
-
-    /** Returns all questions belonging to the given [category]. */
-    @Query("SELECT * FROM questions WHERE category = :category")
-    suspend fun getQuestionsByCategory(category: String): List<QuestionEntity>
-
-    /** Returns all questions matching the given [difficulty] level. */
-    @Query("SELECT * FROM questions WHERE difficulty = :difficulty")
-    suspend fun getQuestionsByDifficulty(difficulty: String): List<QuestionEntity>
-
-    /** Returns all questions whose text contains [searchQuery] (case-insensitive substring match). */
-    @Query("SELECT * FROM questions WHERE question LIKE '%' || :searchQuery || '%'")
-    suspend fun searchQuestions(searchQuery: String): List<QuestionEntity>
-
-    /** Returns all questions whose category contains [categoryQuery] (case-insensitive substring match). */
-    @Query("SELECT * FROM questions WHERE category LIKE '%' || :categoryQuery || '%'")
-    suspend fun searchCategories(categoryQuery: String): List<QuestionEntity>
-
-    /** Returns [amount] randomly selected questions directly via SQL `ORDER BY RANDOM()`. */
-    @Query("SELECT * FROM questions ORDER BY RANDOM() LIMIT :amount")
-    suspend fun getRandomQuestions(amount: Int): List<QuestionEntity>
-
-    /** Returns the total number of stored questions. */
-    @Query("SELECT COUNT(*) FROM questions")
-    suspend fun getQuestionCount(): Int
-
-    /** Returns all questions ordered by difficulty, ascending. */
-    @Query("SELECT * FROM questions ORDER BY difficulty ASC")
-    suspend fun getQuestionsSortedByDifficulty(): List<QuestionEntity>
-
-    /** Returns all questions ordered by category name, ascending. */
-    @Query("SELECT * FROM questions ORDER BY category ASC")
-    suspend fun getQuestionsSortedByCategory(): List<QuestionEntity>
 }

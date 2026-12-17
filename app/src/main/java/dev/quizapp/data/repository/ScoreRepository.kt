@@ -30,13 +30,6 @@ class ScoreRepository(
     }
 
     /**
-     * Returns all scores currently stored in the database.
-     */
-    suspend fun getAllScores(): List<ScoreEntity> {
-        return scoreDao.getAllScores()
-    }
-
-    /**
      * Returns all scores ordered from highest to lowest points.
      */
     suspend fun getScoresSortedByScore(): List<ScoreEntity> {
@@ -49,34 +42,6 @@ class ScoreRepository(
      */
     suspend fun getScoresByMode(mode: String): List<ScoreEntity> {
         return scoreDao.getScoresByMode(mode)
-    }
-
-    /**
-     * Returns the highest score ever recorded, or `0` if no scores exist.
-     */
-    suspend fun getHighestScore(): Int {
-        return scoreDao.getHighestScore() ?: 0
-    }
-
-    /**
-     * Returns the average score across all recorded games, or `0` if none exist.
-     */
-    suspend fun getAverageScore(): Float {
-        return scoreDao.getAverageScore() ?: 0f
-    }
-
-    /**
-     * Returns the total number of games played (i.e. the number of stored scores).
-     */
-    suspend fun getTotalGamesPlayed(): Int {
-        return scoreDao.getTotalGamesPlayed()
-    }
-
-    /**
-     * Returns the most recently played scores, newest first.
-     */
-    suspend fun getRecentScores(): List<ScoreEntity> {
-        return scoreDao.getRecentScores()
     }
 
     /**

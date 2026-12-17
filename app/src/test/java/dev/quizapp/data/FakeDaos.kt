@@ -35,31 +35,6 @@ class FakeQuestionDao : QuestionDao {
     override suspend fun deleteAllQuestions() = questions.clear()
 
     override suspend fun getAllQuestions(): List<QuestionEntity> = questions.toList()
-
-    override suspend fun getQuestionById(id: Int): QuestionEntity? = questions.find { it.id == id }
-
-    override suspend fun getQuestionsByCategory(category: String): List<QuestionEntity> =
-        questions.filter { it.category == category }
-
-    override suspend fun getQuestionsByDifficulty(difficulty: String): List<QuestionEntity> =
-        questions.filter { it.difficulty == difficulty }
-
-    override suspend fun searchQuestions(searchQuery: String): List<QuestionEntity> =
-        questions.filter { it.question.contains(searchQuery, ignoreCase = true) }
-
-    override suspend fun searchCategories(categoryQuery: String): List<QuestionEntity> =
-        questions.filter { it.category.contains(categoryQuery, ignoreCase = true) }
-
-    override suspend fun getRandomQuestions(amount: Int): List<QuestionEntity> =
-        questions.shuffled().take(amount)
-
-    override suspend fun getQuestionCount(): Int = questions.size
-
-    override suspend fun getQuestionsSortedByDifficulty(): List<QuestionEntity> =
-        questions.sortedBy { it.difficulty }
-
-    override suspend fun getQuestionsSortedByCategory(): List<QuestionEntity> =
-        questions.sortedBy { it.category }
 }
 
 class FakeScoreDao : ScoreDao {
@@ -74,20 +49,14 @@ class FakeScoreDao : ScoreDao {
         return entity.id.toLong()
     }
 
-    override suspend fun getAllScores(): List<ScoreEntity> = scores.toList()
+    /** Test helper: every stored score (no longer part of [ScoreDao]). */
+    suspend fun getAllScores(): List<ScoreEntity> = scores.toList()
 
     override suspend fun getScoresSortedByScore(): List<ScoreEntity> =
         scores.sortedByDescending { it.score }
 
     override suspend fun getScoresByMode(mode: String): List<ScoreEntity> =
         scores.filter { it.mode == mode }.sortedByDescending { it.score }
-
-    override suspend fun getHighestScore(): Int? = scores.maxOfOrNull { it.score }
-
-    override suspend fun getAverageScore(): Float? =
-        if (scores.isEmpty()) null else scores.map { it.score }.average().toFloat()
-
-    override suspend fun getTotalGamesPlayed(): Int = scores.size
 
     override suspend fun getScoreById(id: Int): ScoreEntity? = scores.find { it.id == id }
 
@@ -96,9 +65,6 @@ class FakeScoreDao : ScoreDao {
     }
 
     override suspend fun deleteAllScores() = scores.clear()
-
-    override suspend fun getRecentScores(): List<ScoreEntity> =
-        scores.sortedByDescending { it.date }
 }
 
 /** In-memory [CategoryDao]; pass [initial] to start from an already seeded database. */
@@ -109,14 +75,6 @@ class FakeCategoryDao(initial: List<CategoryEntity> = emptyList()) : CategoryDao
 
     init {
         initial.forEach { categories.add(if (it.id == 0) it.copy(id = nextId++) else it) }
-    }
-
-    override suspend fun insertCategory(category: CategoryEntity) {
-        categories.add(if (category.id == 0) category.copy(id = nextId++) else category)
-    }
-
-    override suspend fun insertCategories(categories: List<CategoryEntity>) {
-        categories.forEach { insertCategory(it) }
     }
 
     override suspend fun getAllCategories(): List<CategoryEntity> = categories.toList()

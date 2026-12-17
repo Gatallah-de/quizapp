@@ -128,17 +128,7 @@ class QuestionManagementViewModelTest {
         viewModel.deleteQuestion(existing)
 
         assertEquals(14, viewModel.uiState.value.allQuestions.size)
-        assertNull(viewModel.getQuestionById(existing.id))
-    }
-
-    @Test
-    fun `getQuestionById finds a loaded question`() = runTest {
-        seedQuestions()
-        val viewModel = createViewModel()
-        val existing = viewModel.uiState.value.allQuestions.first()
-
-        assertEquals(existing, viewModel.getQuestionById(existing.id))
-        assertNull(viewModel.getQuestionById(-1))
+        assertTrue(viewModel.uiState.value.allQuestions.none { it.id == existing.id })
     }
 
     @Test
