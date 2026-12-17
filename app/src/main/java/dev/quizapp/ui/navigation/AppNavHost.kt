@@ -75,10 +75,6 @@ fun AppNavHost(
     val showBottomBar = currentRoute in screensWithBottomNav
     val snackbarHostState = remember { SnackbarHostState() }
 
-    ShowUserMessages(singleplayerViewModel.messages)
-    ShowUserMessages(multiplayerViewModel.messages)
-    ShowUserMessages(questionManagementViewModel.messages)
-
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
@@ -103,6 +99,11 @@ fun AppNavHost(
         }
     ) { innerPadding ->
         CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+            // Must run inside the provider: ShowUserMessages reads LocalSnackbarHostState.
+            ShowUserMessages(singleplayerViewModel.messages)
+            ShowUserMessages(multiplayerViewModel.messages)
+            ShowUserMessages(questionManagementViewModel.messages)
+
             NavHost(
                 navController = navController,
                 startDestination = Screen.Home.route,
