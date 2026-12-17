@@ -8,9 +8,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.quizapp.ui.theme.LocalFeedbackColors
+
+/** Test tag of every [AnswerButton]; question texts are random, so UI tests find answers by tag. */
+const val ANSWER_BUTTON_TAG = "answer_button"
 
 @Composable
 fun AnswerButton(
@@ -49,7 +53,7 @@ fun AnswerButton(
 
     Button(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().height(52.dp),
+        modifier = modifier.fillMaxWidth().height(52.dp).testTag(ANSWER_BUTTON_TAG),
         colors = colors,
         enabled = !answerSelected
     ) {

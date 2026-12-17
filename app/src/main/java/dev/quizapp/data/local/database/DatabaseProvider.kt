@@ -1,6 +1,7 @@
 package dev.quizapp.data.local.database
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.room.Room
 
 /**
@@ -35,4 +36,13 @@ object DatabaseProvider {
                 .build()
                 .also { INSTANCE = it }
         }
+
+    /**
+     * Replaces the shared instance, e.g. with an in-memory database in
+     * instrumented tests. Pass `null` to go back to the on-disk database.
+     */
+    @VisibleForTesting
+    fun setDatabaseForTesting(database: QuizDatabase?) {
+        synchronized(this) { INSTANCE = database }
+    }
 }
