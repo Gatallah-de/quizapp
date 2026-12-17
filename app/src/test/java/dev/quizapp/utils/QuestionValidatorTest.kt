@@ -33,7 +33,7 @@ class QuestionValidatorTest {
     @Test
     fun `blank options are not reported as duplicates of each other`() {
         val errors = QuestionValidator.validate("Question?", "A", "", "", "D")
-        assertEquals("Pflichtfeld", errors["optionB"])
-        assertEquals("Pflichtfeld", errors["optionC"])
+        assertEquals(ValidationError.REQUIRED, errors["optionB"])
+        assertEquals(ValidationError.REQUIRED, errors["optionC"])
     }
 }

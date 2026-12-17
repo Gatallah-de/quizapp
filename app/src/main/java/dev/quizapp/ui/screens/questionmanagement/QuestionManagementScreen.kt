@@ -14,8 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -41,15 +41,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import dev.quizapp.R
 import dev.quizapp.data.local.entity.QuestionEntity
+import dev.quizapp.domain.Difficulty
 import dev.quizapp.ui.components.ConfirmDialog
+import dev.quizapp.ui.labelRes
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.QuestionManagementViewModel
-import dev.quizapp.domain.Difficulty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,27 +71,27 @@ fun QuestionManagementScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Fragen verwalten") },
+                title = { Text(stringResource(R.string.questions_title)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     Box {
                         IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "Optionen")
+                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_options))
                         }
                         DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                             DropdownMenuItem(
-                                text = { Text("Initiale Fragen wiederherstellen") },
+                                text = { Text(stringResource(R.string.questions_restore)) },
                                 onClick = {
                                     menuExpanded = false
                                     viewModel.restoreInitialQuestions()
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Alle Fragen löschen") },
+                                text = { Text(stringResource(R.string.questions_delete_all)) },
                                 onClick = {
                                     menuExpanded = false
                                     showDeleteAllDialog = true
@@ -100,7 +104,7 @@ fun QuestionManagementScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { navController.navigate(Screen.QuestionDetail.route(-1)) }) {
-                Icon(Icons.Default.Add, contentDescription = "Neue Frage")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.question_new))
             }
         }
     ) { padding ->
@@ -108,7 +112,7 @@ fun QuestionManagementScreen(
             OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = { viewModel.setSearchQuery(it) },
-                placeholder = { Text("Frage suchen...") },
+                placeholder = { Text(stringResource(R.string.questions_search)) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 singleLine = true
             )
@@ -121,7 +125,7 @@ fun QuestionManagementScreen(
                     FilterChip(
                         selected = state.selectedCategory == cat,
                         onClick = { viewModel.setCategory(cat) },
-                        label = { Text(cat ?: "Alle") }
+                        label = { Text(cat ?: stringResource(R.string.filter_all)) }
                     )
                 }
             }
@@ -134,13 +138,13 @@ fun QuestionManagementScreen(
                     FilterChip(
                         selected = state.selectedDifficulty == diff,
                         onClick = { viewModel.setDifficulty(diff) },
-                        label = { Text(diff?.label ?: "Alle") }
+                        label = { Text(diff?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.filter_all)) }
                     )
                 }
             }
 
             Text(
-                "${state.filteredQuestions.size} Frage(n)",
+                pluralStringResource(R.plurals.questions_count, state.filteredQuestions.size, state.filteredQuestions.size),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -152,7 +156,7 @@ fun QuestionManagementScreen(
                 }
             } else if (state.filteredQuestions.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Keine Fragen gefunden.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.questions_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(
@@ -173,8 +177,8 @@ fun QuestionManagementScreen(
 
     if (showDeleteAllDialog) {
         ConfirmDialog(
-            title = "Alle löschen?",
-            text = "Alle Fragen werden unwiderruflich gelöscht.",
+            title = stringResource(R.string.dialog_delete_all_title),
+            text = stringResource(R.string.questions_delete_all_text),
             onConfirm = { viewModel.deleteAllQuestions() },
             onDismiss = { showDeleteAllDialog = false }
         )
@@ -202,17 +206,17 @@ private fun QuestionItem(
                     Text(question.category, fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelMedium)
-                    Text(question.difficulty.label, fontSize = 12.sp,
+                    Text(stringResource(question.difficulty.labelRes()), fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelMedium)
                 }
                 Row {
                     IconButton(onClick = onEdit) {
-                        Icon(Icons.Default.Edit, contentDescription = "Bearbeiten",
+                        Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit),
                             tint = MaterialTheme.colorScheme.primary)
                     }
                     IconButton(onClick = { showDialog = true }) {
-                        Icon(Icons.Default.Delete, contentDescription = "Löschen",
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete),
                             tint = MaterialTheme.colorScheme.error)
                     }
                 }
@@ -222,8 +226,8 @@ private fun QuestionItem(
 
     if (showDialog) {
         ConfirmDialog(
-            title = "Frage löschen?",
-            text = "Diese Frage wird unwiderruflich gelöscht.",
+            title = stringResource(R.string.questions_delete_title),
+            text = stringResource(R.string.questions_delete_text),
             onConfirm = onDelete,
             onDismiss = { showDialog = false }
         )

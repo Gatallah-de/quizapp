@@ -22,10 +22,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import dev.quizapp.R
 import dev.quizapp.ui.components.AnswerButton
 import dev.quizapp.viewmodel.GameViewModel
 
@@ -57,10 +59,10 @@ fun GameScreen(
     if (state.noQuestionsFound) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Keine Fragen gefunden", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Bitte andere Einstellungen wählen.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.game_no_questions), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.game_no_questions_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = { navController.popBackStack() }) {
-                    Text("Zurück")
+                    Text(stringResource(R.string.action_back))
                 }
             }
         }
@@ -98,11 +100,11 @@ fun GameScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                "Frage ${state.currentIndex + 1} / ${state.questions.size}",
+                stringResource(R.string.game_question_progress, state.currentIndex + 1, state.questions.size),
                 fontWeight = FontWeight.Medium
             )
             Text(
-                "Score: ${state.scores[state.currentPlayerIndex]}",
+                stringResource(R.string.game_score, state.scores[state.currentPlayerIndex]),
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -110,7 +112,7 @@ fun GameScreen(
 
         if (state.playerNames.size > 1) {
             Text(
-                "Am Zug: ${state.currentPlayerName}",
+                stringResource(R.string.game_turn, state.currentPlayerName),
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.primary
@@ -154,7 +156,7 @@ fun GameScreen(
                 onClick = { viewModel.nextQuestion() },
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {
-                Text(if (isLast) "Ergebnis anzeigen" else "Nächste Frage", fontSize = 16.sp)
+                Text(stringResource(if (isLast) R.string.game_show_result else R.string.game_next), fontSize = 16.sp)
             }
         }
     }

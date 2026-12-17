@@ -6,12 +6,13 @@ package dev.quizapp.domain
  * @property storageValue The text stored in the `questions.difficulty` column.
  *   Kept identical to the values written before this enum existed, so
  *   existing databases need no migration.
- * @property label Text shown in the UI.
+ *
+ * UI labels come from string resources (see [dev.quizapp.ui.labelRes]).
  */
-enum class Difficulty(val storageValue: String, val label: String) {
-    EASY("Easy", "Easy"),
-    MEDIUM("Medium", "Medium"),
-    HARD("Hard", "Hard");
+enum class Difficulty(val storageValue: String) {
+    EASY("Easy"),
+    MEDIUM("Medium"),
+    HARD("Hard");
 
     companion object {
         /** Returns the difficulty stored as [value]; fails on values the app never writes. */

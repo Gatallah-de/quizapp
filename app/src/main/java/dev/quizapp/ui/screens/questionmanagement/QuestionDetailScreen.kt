@@ -37,13 +37,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import dev.quizapp.R
 import dev.quizapp.data.local.entity.QuestionEntity
+import dev.quizapp.domain.Difficulty
+import dev.quizapp.ui.labelRes
+import dev.quizapp.ui.messageRes
+import dev.quizapp.utils.ValidationError
 import dev.quizapp.utils.QuestionValidator
 import dev.quizapp.utils.correctAnswerKey
 import dev.quizapp.viewmodel.QuestionManagementViewModel
-import dev.quizapp.domain.Difficulty
 
 /**
  * Create (`questionId == -1`) or edit form for a question.
@@ -69,8 +74,8 @@ fun QuestionDetailScreen(
         }
         isEdit && existing == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Frage nicht gefunden")
-                OutlinedButton(onClick = { navController.popBackStack() }) { Text("Zurück") }
+                Text(stringResource(R.string.question_not_found))
+                OutlinedButton(onClick = { navController.popBackStack() }) { Text(stringResource(R.string.action_back)) }
             }
         }
         else -> QuestionForm(navController, existing, state.categories, viewModel)
@@ -94,7 +99,7 @@ private fun QuestionForm(
     var category by rememberSaveable(categories) { mutableStateOf(existing?.category ?: categories.firstOrNull().orEmpty()) }
     var difficulty by rememberSaveable { mutableStateOf(existing?.difficulty ?: Difficulty.EASY) }
 
-    var errors by remember { mutableStateOf(mapOf<String, String>()) }
+    var errors by remember { mutableStateOf(mapOf<String, ValidationError>()) }
 
     val options = listOf("A" to optionA, "B" to optionB, "C" to optionC, "D" to optionD)
 
@@ -106,10 +111,10 @@ private fun QuestionForm(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (existing == null) "Neue Frage" else "Frage bearbeiten") },
+                title = { Text(stringResource(if (existing == null) R.string.question_new else R.string.question_edit)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -128,39 +133,39 @@ private fun QuestionForm(
             OutlinedTextField(
                 value = questionText,
                 onValueChange = { questionText = it },
-                label = { Text("Frage *") },
+                label = { Text(stringResource(R.string.question_text_label)) },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 2,
                 isError = errors.containsKey("question"),
-                supportingText = errors["question"]?.let { { Text(it, color = MaterialTheme.colorScheme.error) } }
+                supportingText = errors["question"]?.let { { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) } }
             )
 
             OutlinedTextField(
                 value = optionA, onValueChange = { optionA = it },
-                label = { Text("Option A *") }, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.question_option_label, "A")) }, modifier = Modifier.fillMaxWidth(),
                 isError = errors.containsKey("optionA"),
-                supportingText = errors["optionA"]?.let { { Text(it, color = MaterialTheme.colorScheme.error) } }
+                supportingText = errors["optionA"]?.let { { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) } }
             )
             OutlinedTextField(
                 value = optionB, onValueChange = { optionB = it },
-                label = { Text("Option B *") }, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.question_option_label, "B")) }, modifier = Modifier.fillMaxWidth(),
                 isError = errors.containsKey("optionB"),
-                supportingText = errors["optionB"]?.let { { Text(it, color = MaterialTheme.colorScheme.error) } }
+                supportingText = errors["optionB"]?.let { { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) } }
             )
             OutlinedTextField(
                 value = optionC, onValueChange = { optionC = it },
-                label = { Text("Option C *") }, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.question_option_label, "C")) }, modifier = Modifier.fillMaxWidth(),
                 isError = errors.containsKey("optionC"),
-                supportingText = errors["optionC"]?.let { { Text(it, color = MaterialTheme.colorScheme.error) } }
+                supportingText = errors["optionC"]?.let { { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) } }
             )
             OutlinedTextField(
                 value = optionD, onValueChange = { optionD = it },
-                label = { Text("Option D *") }, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.question_option_label, "D")) }, modifier = Modifier.fillMaxWidth(),
                 isError = errors.containsKey("optionD"),
-                supportingText = errors["optionD"]?.let { { Text(it, color = MaterialTheme.colorScheme.error) } }
+                supportingText = errors["optionD"]?.let { { Text(stringResource(it.messageRes()), color = MaterialTheme.colorScheme.error) } }
             )
 
-            Text("Richtige Antwort *", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.question_correct_answer), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf("A", "B", "C", "D").forEach { key ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -174,7 +179,7 @@ private fun QuestionForm(
             }
 
             DropdownField(
-                label = "Kategorie",
+                label = stringResource(R.string.label_category),
                 selected = category,
                 options = categories,
                 optionLabel = { it },
@@ -182,10 +187,10 @@ private fun QuestionForm(
             )
 
             DropdownField(
-                label = "Schwierigkeit",
+                label = stringResource(R.string.label_difficulty),
                 selected = difficulty,
                 options = Difficulty.entries,
-                optionLabel = { it.label },
+                optionLabel = { stringResource(it.labelRes()) },
                 onSelect = { difficulty = it }
             )
 
@@ -215,14 +220,14 @@ private fun QuestionForm(
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {
-                Text("Speichern")
+                Text(stringResource(R.string.action_save))
             }
 
             OutlinedButton(
                 onClick = { navController.popBackStack() },
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) {
-                Text("Abbrechen")
+                Text(stringResource(R.string.action_cancel))
             }
 
             Spacer(Modifier.height(16.dp))
@@ -236,7 +241,7 @@ private fun <T> DropdownField(
     label: String,
     selected: T,
     options: List<T>,
-    optionLabel: (T) -> String,
+    optionLabel: @Composable (T) -> String,
     onSelect: (T) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }

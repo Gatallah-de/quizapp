@@ -17,10 +17,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import dev.quizapp.R
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.GameViewModel
 
@@ -41,7 +43,7 @@ fun SingleplayerResultScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Ergebnis", fontSize = 32.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.result_title), fontSize = 32.sp, fontWeight = FontWeight.Bold)
 
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -66,7 +68,7 @@ fun SingleplayerResultScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "$score von $total richtig",
+                    text = stringResource(R.string.result_correct_of, score, total),
                     fontSize = 18.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -84,7 +86,7 @@ fun SingleplayerResultScreen(
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Nochmal spielen", fontSize = 16.sp)
+            Text(stringResource(R.string.result_play_again), fontSize = 16.sp)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -98,7 +100,7 @@ fun SingleplayerResultScreen(
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Hauptmenü", fontSize = 16.sp)
+            Text(stringResource(R.string.result_main_menu), fontSize = 16.sp)
         }
     }
 }

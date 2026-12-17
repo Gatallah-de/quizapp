@@ -39,14 +39,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import dev.quizapp.R
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.domain.GameMode
 import dev.quizapp.ui.components.ConfirmDialog
+import dev.quizapp.ui.labelRes
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.ScoreboardViewModel
 
@@ -65,20 +68,20 @@ fun ScoreboardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Scoreboard") },
+                title = { Text(stringResource(R.string.nav_scoreboard)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     Box {
                         IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "Optionen")
+                            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_options))
                         }
                         DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                             DropdownMenuItem(
-                                text = { Text("Alle Einträge löschen") },
+                                text = { Text(stringResource(R.string.scoreboard_delete_all)) },
                                 onClick = {
                                     menuExpanded = false
                                     showDeleteAllDialog = true
@@ -99,7 +102,7 @@ fun ScoreboardScreen(
                     FilterChip(
                         selected = state.selectedMode == mode,
                         onClick = { viewModel.selectMode(mode) },
-                        label = { Text(mode?.label ?: "Alle") }
+                        label = { Text(mode?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.filter_all)) }
                     )
                 }
             }
@@ -110,7 +113,7 @@ fun ScoreboardScreen(
                 }
             } else if (state.scores.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Noch keine Einträge vorhanden.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.scoreboard_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(
@@ -131,8 +134,8 @@ fun ScoreboardScreen(
 
     if (showDeleteAllDialog) {
         ConfirmDialog(
-            title = "Alle löschen?",
-            text = "Alle Scoreboard-Einträge werden unwiderruflich gelöscht.",
+            title = stringResource(R.string.dialog_delete_all_title),
+            text = stringResource(R.string.scoreboard_delete_all_text),
             onConfirm = { viewModel.deleteAllScores() },
             onDismiss = { showDeleteAllDialog = false }
         )
@@ -152,22 +155,22 @@ private fun ScoreItem(score: ScoreEntity, onDelete: () -> Unit, onClick: () -> U
                 Text(score.playerName, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("Score: ${score.score}", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
-                    Text(score.mode.label, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.game_score, score.score), fontSize = 14.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)
+                    Text(stringResource(score.mode.labelRes()), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(score.date, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(8.dp))
             IconButton(onClick = { showDialog = true }) {
-                Icon(Icons.Default.Delete, contentDescription = "Löschen", tint = MaterialTheme.colorScheme.error)
+                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete), tint = MaterialTheme.colorScheme.error)
             }
         }
     }
 
     if (showDialog) {
         ConfirmDialog(
-            title = "Eintrag löschen?",
-            text = "Eintrag von ${score.playerName} wird gelöscht.",
+            title = stringResource(R.string.scoreboard_delete_title),
+            text = stringResource(R.string.scoreboard_delete_text, score.playerName),
             onConfirm = onDelete,
             onDismiss = { showDialog = false }
         )

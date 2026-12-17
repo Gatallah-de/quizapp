@@ -32,13 +32,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import dev.quizapp.R
+import dev.quizapp.domain.Difficulty
+import dev.quizapp.ui.labelRes
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.GameViewModel
-import dev.quizapp.domain.Difficulty
 
 private const val MIN_PLAYERS = 2
 private const val MAX_PLAYERS = 4
@@ -64,10 +67,10 @@ fun MultiplayerSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Multiplayer") },
+                title = { Text(stringResource(R.string.mode_multiplayer)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -81,7 +84,7 @@ fun MultiplayerSetupScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text("Anzahl Spieler", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.setup_player_count), style = MaterialTheme.typography.labelLarge)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 (MIN_PLAYERS..MAX_PLAYERS).forEach { count ->
                     RadioButton(selected = playerCount == count, onClick = { playerCount = count })
@@ -93,33 +96,33 @@ fun MultiplayerSetupScreen(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { playerNames[index] = it },
-                    label = { Text("Spieler ${index + 1}") },
+                    label = { Text(stringResource(R.string.setup_player_n, index + 1)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = name.isBlank()
                 )
             }
 
-            Text("Kategorie", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.label_category), style = MaterialTheme.typography.labelLarge)
             categories.forEach { cat ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedCategory == cat, onClick = { selectedCategory = cat })
-                    Text(cat ?: "Alle")
+                    Text(cat ?: stringResource(R.string.filter_all))
                 }
             }
 
-            Text("Schwierigkeit", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.label_difficulty), style = MaterialTheme.typography.labelLarge)
             difficulties.forEach { diff ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedDifficulty == diff, onClick = { selectedDifficulty = diff })
-                    Text(diff?.label ?: "Alle")
+                    Text(diff?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.filter_all))
                 }
             }
 
             OutlinedTextField(
                 value = questionCount,
                 onValueChange = { questionCount = it.filter { c -> c.isDigit() } },
-                label = { Text("Fragen pro Spieler") },
+                label = { Text(stringResource(R.string.setup_questions_per_player)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -140,7 +143,7 @@ fun MultiplayerSetupScreen(
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 enabled = activeNames.none { it.isBlank() }
             ) {
-                Text("Spiel starten", fontSize = 16.sp)
+                Text(stringResource(R.string.setup_start), fontSize = 16.sp)
             }
         }
     }

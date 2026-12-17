@@ -1,10 +1,9 @@
 package dev.quizapp.ui.navigation
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -13,6 +12,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -22,6 +23,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import dev.quizapp.R
 import dev.quizapp.domain.GameMode
 import dev.quizapp.ui.screens.game.GameScreen
 import dev.quizapp.ui.screens.home.HomeScreen
@@ -37,9 +39,9 @@ import dev.quizapp.viewmodel.GameViewModel
 import dev.quizapp.viewmodel.QuestionManagementViewModel
 
 private val bottomNavItems = listOf(
-    Triple(Screen.Home.route, "Home", Icons.Default.Home),
-    Triple(Screen.Scoreboard.route, "Scoreboard", Icons.Default.Star),
-    Triple(Screen.QuestionManagement.route, "Fragen", Icons.AutoMirrored.Filled.List)
+    Triple(Screen.Home.route, R.string.nav_home, Icons.Default.Home),
+    Triple(Screen.Scoreboard.route, R.string.nav_scoreboard, Icons.Default.Star),
+    Triple(Screen.QuestionManagement.route, R.string.nav_questions, Icons.AutoMirrored.Filled.List)
 )
 
 private val screensWithBottomNav = setOf(
@@ -72,8 +74,8 @@ fun AppNavHost(
                 NavigationBar {
                     bottomNavItems.forEach { (route, label, icon) ->
                         NavigationBarItem(
-                            icon = { Icon(icon, contentDescription = label) },
-                            label = { Text(label) },
+                            icon = { Icon(icon, contentDescription = stringResource(label)) },
+                            label = { Text(stringResource(label)) },
                             selected = navBackStackEntry?.destination?.hierarchy?.any { it.route == route } == true,
                             onClick = {
                                 navController.navigate(route) {

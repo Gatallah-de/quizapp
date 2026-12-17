@@ -18,10 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import dev.quizapp.R
 import dev.quizapp.ui.navigation.Screen
 
 @Composable
@@ -53,7 +55,7 @@ private fun DarkThemeToggle(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Dark Mode",
+            text = stringResource(R.string.home_dark_mode),
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -72,7 +74,7 @@ private fun HomeContent(navController: NavController) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Quiz App",
+            text = stringResource(R.string.app_name),
             fontSize = 42.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -81,7 +83,7 @@ private fun HomeContent(navController: NavController) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Teste dein Wissen!",
+            text = stringResource(R.string.home_subtitle),
             fontSize = 16.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -92,7 +94,7 @@ private fun HomeContent(navController: NavController) {
             onClick = { navController.navigate(Screen.SingleplayerSetup.route) },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Singleplayer", fontSize = 16.sp)
+            Text(stringResource(R.string.mode_singleplayer), fontSize = 16.sp)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -101,7 +103,7 @@ private fun HomeContent(navController: NavController) {
             onClick = { navController.navigate(Screen.Multiplayer.route) },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Multiplayer", fontSize = 16.sp)
+            Text(stringResource(R.string.mode_multiplayer), fontSize = 16.sp)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -110,7 +112,7 @@ private fun HomeContent(navController: NavController) {
             onClick = { navController.navigate(Screen.QuestionManagement.route) },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Fragen verwalten", fontSize = 16.sp)
+            Text(stringResource(R.string.home_manage_questions), fontSize = 16.sp)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -119,7 +121,7 @@ private fun HomeContent(navController: NavController) {
             onClick = { navController.navigate(Screen.Scoreboard.route) },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
-            Text("Scoreboard", fontSize = 16.sp)
+            Text(stringResource(R.string.nav_scoreboard), fontSize = 16.sp)
         }
     }
 }

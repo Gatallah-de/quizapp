@@ -31,13 +31,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import dev.quizapp.R
+import dev.quizapp.domain.Difficulty
+import dev.quizapp.ui.labelRes
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.GameViewModel
-import dev.quizapp.domain.Difficulty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,10 +61,10 @@ fun SingleplayerSetupScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Singleplayer") },
+                title = { Text(stringResource(R.string.mode_singleplayer)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -78,32 +81,32 @@ fun SingleplayerSetupScreen(
             OutlinedTextField(
                 value = playerName,
                 onValueChange = { playerName = it },
-                label = { Text("Spielername") },
+                label = { Text(stringResource(R.string.setup_player_name)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = playerName.isBlank()
             )
 
-            Text("Kategorie", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.label_category), style = MaterialTheme.typography.labelLarge)
             categories.forEach { cat ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedCategory == cat, onClick = { selectedCategory = cat })
-                    Text(cat ?: "Alle")
+                    Text(cat ?: stringResource(R.string.filter_all))
                 }
             }
 
-            Text("Schwierigkeit", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.label_difficulty), style = MaterialTheme.typography.labelLarge)
             difficulties.forEach { diff ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedDifficulty == diff, onClick = { selectedDifficulty = diff })
-                    Text(diff?.label ?: "Alle")
+                    Text(diff?.let { stringResource(it.labelRes()) } ?: stringResource(R.string.filter_all))
                 }
             }
 
             OutlinedTextField(
                 value = questionCount,
                 onValueChange = { questionCount = it.filter { c -> c.isDigit() } },
-                label = { Text("Anzahl Fragen") },
+                label = { Text(stringResource(R.string.setup_question_count)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -124,7 +127,7 @@ fun SingleplayerSetupScreen(
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 enabled = playerName.isNotBlank()
             ) {
-                Text("Spiel starten", fontSize = 16.sp)
+                Text(stringResource(R.string.setup_start), fontSize = 16.sp)
             }
         }
     }

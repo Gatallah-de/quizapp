@@ -34,11 +34,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import dev.quizapp.R
 import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.ui.theme.LocalFeedbackColors
 import dev.quizapp.viewmodel.ScoreDetailViewModel
@@ -56,10 +58,10 @@ fun ScoreDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Details: ${state.playerName}") },
+                title = { Text(stringResource(R.string.detail_title, state.playerName)) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             )
@@ -71,7 +73,7 @@ fun ScoreDetailScreen(
             }
         } else if (state.results.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Keine Detaildaten für dieses Spiel.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.detail_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             val correct = state.results.count { it.isCorrect }
@@ -89,9 +91,9 @@ fun ScoreDetailScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Endergebnis", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(stringResource(R.string.detail_final_result), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             Text(
-                                "$correct / $total richtig",
+                                stringResource(R.string.detail_correct_of, correct, total),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
                                 color = MaterialTheme.colorScheme.primary
@@ -144,13 +146,13 @@ private fun ResultItem(index: Int, result: GameResultEntity) {
                 Spacer(Modifier.height(6.dp))
                 if (!result.isCorrect) {
                     Text(
-                        "Deine Antwort: ${result.selectedAnswer}",
+                        stringResource(R.string.detail_your_answer, result.selectedAnswer),
                         fontSize = 13.sp,
                         color = feedback.wrong
                     )
                 }
                 Text(
-                    "Richtige Antwort: ${result.correctAnswer}",
+                    stringResource(R.string.detail_correct_answer, result.correctAnswer),
                     fontSize = 13.sp,
                     color = feedback.correct,
                     fontWeight = FontWeight.Medium
