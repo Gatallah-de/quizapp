@@ -18,13 +18,6 @@ class GameResultRepository(
 ) {
 
     /**
-     * Persists the given per-question [results] of a finished game.
-     */
-    suspend fun insertResults(results: List<GameResultEntity>) {
-        gameResultDao.insertResults(results)
-    }
-
-    /**
      * Returns all per-question results belonging to the score with the given [scoreId].
      */
     suspend fun getResultsByScoreId(scoreId: Int): List<GameResultEntity> {

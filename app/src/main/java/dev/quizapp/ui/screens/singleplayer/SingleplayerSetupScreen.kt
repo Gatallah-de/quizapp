@@ -36,14 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.viewmodel.SingleplayerViewModel
+import dev.quizapp.viewmodel.GameViewModel
 import dev.quizapp.domain.Difficulty
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SingleplayerSetupScreen(
     navController: NavController,
-    viewModel: SingleplayerViewModel
+    viewModel: GameViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -114,10 +114,10 @@ fun SingleplayerSetupScreen(
             Button(
                 onClick = {
                     viewModel.startGame(
-                        playerName = playerName.trim(),
+                        playerNames = listOf(playerName.trim()),
                         category = selectedCategory,
                         difficulty = selectedDifficulty,
-                        questionCount = questionCount.toIntOrNull()?.coerceIn(1, 50) ?: 10
+                        questionsPerPlayer = questionCount.toIntOrNull()?.coerceIn(1, 50) ?: 10
                     )
                     navController.navigate(Screen.SingleplayerGame.route)
                 },

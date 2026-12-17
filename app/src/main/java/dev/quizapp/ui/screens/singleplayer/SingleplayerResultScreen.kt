@@ -22,16 +22,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.viewmodel.SingleplayerViewModel
+import dev.quizapp.viewmodel.GameViewModel
 
 @Composable
 fun SingleplayerResultScreen(
     navController: NavController,
-    viewModel: SingleplayerViewModel
+    viewModel: GameViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
     val total = state.questions.size
-    val percent = if (total > 0) (state.score * 100) / total else 0
+    val score = state.scores.firstOrNull() ?: 0
+    val percent = if (total > 0) (score * 100) / total else 0
 
     Column(
         modifier = Modifier
@@ -45,7 +46,7 @@ fun SingleplayerResultScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = state.playerName,
+            text = state.playerNames.firstOrNull().orEmpty(),
             fontSize = 18.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -65,7 +66,7 @@ fun SingleplayerResultScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "${state.score} von $total richtig",
+                    text = "$score von $total richtig",
                     fontSize = 18.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

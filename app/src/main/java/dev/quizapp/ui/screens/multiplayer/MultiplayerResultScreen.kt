@@ -25,12 +25,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.viewmodel.MultiplayerViewModel
+import dev.quizapp.viewmodel.GameViewModel
 
 @Composable
 fun MultiplayerResultScreen(
     navController: NavController,
-    viewModel: MultiplayerViewModel
+    viewModel: GameViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
     val perPlayer = state.questionsPerPlayer

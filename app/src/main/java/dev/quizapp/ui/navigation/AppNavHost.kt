@@ -22,20 +22,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
+import dev.quizapp.domain.GameMode
+import dev.quizapp.ui.screens.game.GameScreen
 import dev.quizapp.ui.screens.home.HomeScreen
-import dev.quizapp.ui.screens.multiplayer.MultiplayerGameScreen
 import dev.quizapp.ui.screens.multiplayer.MultiplayerResultScreen
 import dev.quizapp.ui.screens.multiplayer.MultiplayerSetupScreen
 import dev.quizapp.ui.screens.questionmanagement.QuestionDetailScreen
 import dev.quizapp.ui.screens.questionmanagement.QuestionManagementScreen
 import dev.quizapp.ui.screens.scoreboard.ScoreDetailScreen
 import dev.quizapp.ui.screens.scoreboard.ScoreboardScreen
-import dev.quizapp.ui.screens.singleplayer.SingleplayerGameScreen
 import dev.quizapp.ui.screens.singleplayer.SingleplayerResultScreen
 import dev.quizapp.ui.screens.singleplayer.SingleplayerSetupScreen
-import dev.quizapp.viewmodel.MultiplayerViewModel
+import dev.quizapp.viewmodel.GameViewModel
 import dev.quizapp.viewmodel.QuestionManagementViewModel
-import dev.quizapp.viewmodel.SingleplayerViewModel
 
 private val bottomNavItems = listOf(
     Triple(Screen.Home.route, "Home", Icons.Default.Home),
@@ -53,12 +52,15 @@ private val screensWithBottomNav = setOf(
 @Composable
 fun AppNavHost(
     navController: NavHostController,
-    singleplayerViewModel: SingleplayerViewModel,
     isDarkTheme: Boolean,
     onDarkThemeChange: (Boolean) -> Unit
 ) {
     val questionManagementViewModel: QuestionManagementViewModel = viewModel(factory = QuestionManagementViewModel.Factory)
-    val multiplayerViewModel: MultiplayerViewModel = viewModel(factory = MultiplayerViewModel.Factory)
+    // One GameViewModel per mode, scoped to the activity so a round survives navigation.
+    val singleplayerViewModel: GameViewModel =
+        viewModel(key = "game_singleplayer", factory = GameViewModel.factory(GameMode.SINGLEPLAYER))
+    val multiplayerViewModel: GameViewModel =
+        viewModel(key = "game_multiplayer", factory = GameViewModel.factory(GameMode.MULTIPLAYER))
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
@@ -102,7 +104,12 @@ fun AppNavHost(
                 SingleplayerSetupScreen(navController = navController, viewModel = singleplayerViewModel)
             }
             composable(Screen.SingleplayerGame.route) {
-                SingleplayerGameScreen(navController = navController, viewModel = singleplayerViewModel)
+                GameScreen(
+                    navController = navController,
+                    viewModel = singleplayerViewModel,
+                    gameRoute = Screen.SingleplayerGame.route,
+                    resultRoute = Screen.SingleplayerResult.route
+                )
             }
             composable(Screen.SingleplayerResult.route) {
                 SingleplayerResultScreen(navController = navController, viewModel = singleplayerViewModel)
@@ -111,7 +118,12 @@ fun AppNavHost(
                 MultiplayerSetupScreen(navController = navController, viewModel = multiplayerViewModel)
             }
             composable(Screen.MultiplayerGame.route) {
-                MultiplayerGameScreen(navController = navController, viewModel = multiplayerViewModel)
+                GameScreen(
+                    navController = navController,
+                    viewModel = multiplayerViewModel,
+                    gameRoute = Screen.MultiplayerGame.route,
+                    resultRoute = Screen.MultiplayerResult.route
+                )
             }
             composable(Screen.MultiplayerResult.route) {
                 MultiplayerResultScreen(navController = navController, viewModel = multiplayerViewModel)

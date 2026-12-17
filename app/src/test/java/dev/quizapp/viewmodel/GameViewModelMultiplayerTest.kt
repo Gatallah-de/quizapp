@@ -7,7 +7,6 @@ import dev.quizapp.data.FakeQuestionDao
 import dev.quizapp.data.FakeScoreDao
 import dev.quizapp.data.local.SeedData
 import dev.quizapp.data.repository.CategoryRepository
-import dev.quizapp.data.repository.GameResultRepository
 import dev.quizapp.data.repository.QuestionRepository
 import dev.quizapp.data.repository.ScoreRepository
 import dev.quizapp.testQuestion
@@ -24,7 +23,7 @@ import org.junit.Test
 import dev.quizapp.domain.Difficulty
 import dev.quizapp.domain.GameMode
 
-class MultiplayerViewModelTest {
+class GameViewModelMultiplayerTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -34,14 +33,14 @@ class MultiplayerViewModelTest {
     private val gameResultDao = FakeGameResultDao()
     private val categoryDao = FakeCategoryDao(SeedData.sampleCategories)
 
-    private lateinit var viewModel: MultiplayerViewModel
+    private lateinit var viewModel: GameViewModel
 
     @Before
     fun setUp() {
-        viewModel = MultiplayerViewModel(
+        viewModel = GameViewModel(
+            GameMode.MULTIPLAYER,
             QuestionRepository(questionDao),
             ScoreRepository(scoreDao, gameResultDao),
-            GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
     }
@@ -240,10 +239,10 @@ class MultiplayerViewModelTest {
     @Test
     fun `startGame clears the previous round before the new questions have loaded`() = runTest {
         seedQuestions()
-        val slowViewModel = MultiplayerViewModel(
+        val slowViewModel = GameViewModel(
+            GameMode.MULTIPLAYER,
             QuestionRepository(DelayedQuestionDao(questionDao)),
             ScoreRepository(scoreDao, gameResultDao),
-            GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
         slowViewModel.startGame(listOf("Alice", "Bob"), "Math", Difficulty.EASY, 1)
@@ -274,7 +273,7 @@ class MultiplayerViewModelTest {
         viewModel.reset()
 
         assertEquals(
-            MultiplayerUiState(categories = SeedData.sampleCategories.map { it.name }),
+            GameUiState(categories = SeedData.sampleCategories.map { it.name }),
             viewModel.uiState.value
         )
     }

@@ -1,4 +1,4 @@
-package dev.quizapp.ui.screens.singleplayer
+package dev.quizapp.ui.screens.game
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,20 +27,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.ui.components.AnswerButton
-import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.viewmodel.SingleplayerViewModel
+import dev.quizapp.viewmodel.GameViewModel
 
+/**
+ * Plays a round of either game mode. Shows whose turn it is when more than
+ * one player takes part.
+ *
+ * @param gameRoute This screen's route, removed from the back stack when the
+ *   round finishes.
+ * @param resultRoute Route of the result screen to show after the last question.
+ */
 @Composable
-fun SingleplayerGameScreen(
+fun GameScreen(
     navController: NavController,
-    viewModel: SingleplayerViewModel
+    viewModel: GameViewModel,
+    gameRoute: String,
+    resultRoute: String
 ) {
     val state by viewModel.uiState.collectAsState()
 
     LaunchedEffect(state.isFinished) {
         if (state.isFinished) {
-            navController.navigate(Screen.SingleplayerResult.route) {
-                popUpTo(Screen.SingleplayerGame.route) { inclusive = true }
+            navController.navigate(resultRoute) {
+                popUpTo(gameRoute) { inclusive = true }
             }
         }
     }
@@ -93,8 +102,17 @@ fun SingleplayerGameScreen(
                 fontWeight = FontWeight.Medium
             )
             Text(
-                "Score: ${state.score}",
+                "Score: ${state.scores[state.currentPlayerIndex]}",
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+
+        if (state.playerNames.size > 1) {
+            Text(
+                "Am Zug: ${state.currentPlayerName}",
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.primary
             )
         }

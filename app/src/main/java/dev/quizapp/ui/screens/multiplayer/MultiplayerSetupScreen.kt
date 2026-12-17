@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import dev.quizapp.ui.navigation.Screen
-import dev.quizapp.viewmodel.MultiplayerViewModel
+import dev.quizapp.viewmodel.GameViewModel
 import dev.quizapp.domain.Difficulty
 
 private const val MIN_PLAYERS = 2
@@ -47,7 +47,7 @@ private const val MAX_PLAYERS = 4
 @Composable
 fun MultiplayerSetupScreen(
     navController: NavController,
-    viewModel: MultiplayerViewModel
+    viewModel: GameViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
 

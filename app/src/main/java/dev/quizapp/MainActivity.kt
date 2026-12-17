@@ -9,7 +9,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import dev.quizapp.ui.navigation.AppNavHost
 import dev.quizapp.ui.theme.QuizAppTheme
-import dev.quizapp.viewmodel.SingleplayerViewModel
 import dev.quizapp.viewmodel.ThemeViewModel
 
 class MainActivity : ComponentActivity() {
@@ -23,10 +22,8 @@ class MainActivity : ComponentActivity() {
 
             QuizAppTheme(darkTheme = darkTheme) {
                 val navController = rememberNavController()
-                val singleplayerViewModel: SingleplayerViewModel = viewModel(factory = SingleplayerViewModel.Factory)
                 AppNavHost(
                     navController = navController,
-                    singleplayerViewModel = singleplayerViewModel,
                     isDarkTheme = darkTheme,
                     onDarkThemeChange = themeViewModel::setDarkTheme
                 )

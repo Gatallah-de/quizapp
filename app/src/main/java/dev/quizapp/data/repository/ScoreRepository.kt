@@ -2,8 +2,10 @@ package dev.quizapp.data.repository
 
 import dev.quizapp.data.local.dao.GameResultDao
 import dev.quizapp.data.local.dao.ScoreDao
+import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.domain.GameMode
+import dev.quizapp.domain.QuizRound
 
 /**
  * Mediates access to persisted [ScoreEntity] data.
@@ -24,10 +26,30 @@ class ScoreRepository(
 ) {
 
     /**
-     * Persists a finished game's [score] and returns the generated row id.
+     * Persists a finished [round]: one [ScoreEntity] per player, each with the
+     * per-question results of that player's questions. Unanswered questions
+     * are stored as incorrect with an empty answer.
+     *
+     * @param date Human-readable timestamp stored with every score.
      */
-    suspend fun insertScore(score: ScoreEntity): Long {
-        return scoreDao.insertScore(score)
+    suspend fun saveRound(round: QuizRound, mode: GameMode, date: String) {
+        round.playerNames.forEachIndexed { player, name ->
+            val scoreId = scoreDao.insertScore(
+                ScoreEntity(playerName = name, score = round.scores[player], mode = mode, date = date)
+            ).toInt()
+            val results = round.questionIndicesOf(player).map { index ->
+                val question = round.questions[index]
+                val given = round.answers[index].orEmpty()
+                GameResultEntity(
+                    scoreId = scoreId,
+                    questionText = question.question,
+                    correctAnswer = question.correctAnswer,
+                    selectedAnswer = given,
+                    isCorrect = given == question.correctAnswer
+                )
+            }
+            gameResultDao.insertResults(results)
+        }
     }
 
     /**

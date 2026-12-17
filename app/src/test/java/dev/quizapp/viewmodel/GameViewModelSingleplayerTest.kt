@@ -7,7 +7,6 @@ import dev.quizapp.data.FakeQuestionDao
 import dev.quizapp.data.FakeScoreDao
 import dev.quizapp.data.local.SeedData
 import dev.quizapp.data.repository.CategoryRepository
-import dev.quizapp.data.repository.GameResultRepository
 import dev.quizapp.data.repository.QuestionRepository
 import dev.quizapp.data.repository.ScoreRepository
 import dev.quizapp.testQuestion
@@ -24,7 +23,7 @@ import org.junit.Test
 import dev.quizapp.domain.Difficulty
 import dev.quizapp.domain.GameMode
 
-class SingleplayerViewModelTest {
+class GameViewModelSingleplayerTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -34,14 +33,14 @@ class SingleplayerViewModelTest {
     private val gameResultDao = FakeGameResultDao()
     private val categoryDao = FakeCategoryDao(SeedData.sampleCategories)
 
-    private lateinit var viewModel: SingleplayerViewModel
+    private lateinit var viewModel: GameViewModel
 
     @Before
     fun setUp() {
-        viewModel = SingleplayerViewModel(
+        viewModel = GameViewModel(
+            GameMode.SINGLEPLAYER,
             QuestionRepository(questionDao),
             ScoreRepository(scoreDao, gameResultDao),
-            GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
     }
@@ -58,7 +57,7 @@ class SingleplayerViewModelTest {
 
     private suspend fun startTwoQuestionGame() {
         seedQuestions()
-        viewModel.startGame("Alice", "Math", Difficulty.EASY, 2)
+        viewModel.startGame(listOf("Alice"), "Math", Difficulty.EASY, 2)
     }
 
     @Test
@@ -73,23 +72,23 @@ class SingleplayerViewModelTest {
     fun `startGame picks matching questions up to the requested count`() = runTest {
         seedQuestions()
 
-        viewModel.startGame("Alice", "Math", Difficulty.EASY, 2)
+        viewModel.startGame(listOf("Alice"), "Math", Difficulty.EASY, 2)
 
         val state = viewModel.uiState.value
         assertTrue(state.gameStarted)
         assertFalse(state.isLoading)
-        assertEquals("Alice", state.playerName)
+        assertEquals("Alice", state.playerNames.single())
         assertEquals(2, state.questions.size)
         assertTrue(state.questions.all { it.category == "Math" && it.difficulty == Difficulty.EASY })
         assertEquals(0, state.currentIndex)
-        assertEquals(0, state.score)
+        assertEquals(0, state.scores.single())
     }
 
     @Test
     fun `startGame reports no questions when nothing matches the filter`() = runTest {
         seedQuestions()
 
-        viewModel.startGame("Alice", "Math", Difficulty.HARD, 4)
+        viewModel.startGame(listOf("Alice"), "Math", Difficulty.HARD, 4)
 
         val state = viewModel.uiState.value
         assertFalse(state.gameStarted)
@@ -101,7 +100,7 @@ class SingleplayerViewModelTest {
     fun `startGame reports no questions for a zero question count`() = runTest {
         seedQuestions()
 
-        viewModel.startGame("Alice", "Math", Difficulty.EASY, 0)
+        viewModel.startGame(listOf("Alice"), "Math", Difficulty.EASY, 0)
 
         val state = viewModel.uiState.value
         assertFalse(state.gameStarted)
@@ -115,7 +114,7 @@ class SingleplayerViewModelTest {
         viewModel.selectAnswer("A")
 
         val state = viewModel.uiState.value
-        assertEquals(1, state.score)
+        assertEquals(1, state.scores.single())
         assertEquals("A", state.selectedAnswer)
         assertTrue(state.answerSelected)
         assertEquals("A", state.answersGiven[0])
@@ -128,7 +127,7 @@ class SingleplayerViewModelTest {
         viewModel.selectAnswer("B")
 
         val state = viewModel.uiState.value
-        assertEquals(0, state.score)
+        assertEquals(0, state.scores.single())
         assertEquals("B", state.answersGiven[0])
     }
 
@@ -141,7 +140,7 @@ class SingleplayerViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals("B", state.selectedAnswer)
-        assertEquals(0, state.score)
+        assertEquals(0, state.scores.single())
     }
 
     @Test
@@ -208,34 +207,34 @@ class SingleplayerViewModelTest {
     @Test
     fun `startGame clears the previous round before the new questions have loaded`() = runTest {
         seedQuestions()
-        val slowViewModel = SingleplayerViewModel(
+        val slowViewModel = GameViewModel(
+            GameMode.SINGLEPLAYER,
             QuestionRepository(DelayedQuestionDao(questionDao)),
             ScoreRepository(scoreDao, gameResultDao),
-            GameResultRepository(gameResultDao),
             CategoryRepository(categoryDao)
         )
-        slowViewModel.startGame("Alice", "Math", Difficulty.EASY, 1)
+        slowViewModel.startGame(listOf("Alice"), "Math", Difficulty.EASY, 1)
         advanceUntilIdle()
         slowViewModel.selectAnswer("A")
         slowViewModel.nextQuestion()
         assertTrue(slowViewModel.uiState.value.isFinished)
 
         // Back from the result screen skips reset(); a new round is started directly.
-        slowViewModel.startGame("Bob", "Math", Difficulty.EASY, 1)
+        slowViewModel.startGame(listOf("Bob"), "Math", Difficulty.EASY, 1)
 
         val loading = slowViewModel.uiState.value
         assertTrue(loading.isLoading)
         assertFalse(loading.isFinished)
-        assertEquals(0, loading.score)
+        assertEquals(0, loading.scores.sum())
 
         advanceUntilIdle()
-        assertEquals("Bob", slowViewModel.uiState.value.playerName)
+        assertEquals("Bob", slowViewModel.uiState.value.playerNames.single())
         assertTrue(slowViewModel.uiState.value.gameStarted)
     }
 
     @Test
     fun `startGame with an empty question table reports no questions and does not reseed`() = runTest {
-        viewModel.startGame("Alice", null, null, 5)
+        viewModel.startGame(listOf("Alice"), null, null, 5)
 
         assertTrue(viewModel.uiState.value.noQuestionsFound)
         assertTrue(questionDao.getAllQuestions().isEmpty())
@@ -249,7 +248,7 @@ class SingleplayerViewModelTest {
         viewModel.reset()
 
         assertEquals(
-            SingleplayerUiState(categories = SeedData.sampleCategories.map { it.name }),
+            GameUiState(categories = SeedData.sampleCategories.map { it.name }),
             viewModel.uiState.value
         )
     }
