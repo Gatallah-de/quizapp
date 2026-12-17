@@ -1,4 +1,4 @@
-﻿package com.example.quizapp.data.local
+package com.example.quizapp.data.local
 
 import com.example.quizapp.data.local.entity.CategoryEntity
 import com.example.quizapp.data.local.entity.QuestionEntity
