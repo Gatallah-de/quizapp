@@ -9,9 +9,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,6 +29,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.navArgument
 import dev.quizapp.R
 import dev.quizapp.domain.GameMode
+import dev.quizapp.ui.components.LocalSnackbarHostState
+import dev.quizapp.ui.components.ShowUserMessages
 import dev.quizapp.ui.screens.game.GameScreen
 import dev.quizapp.ui.screens.home.HomeScreen
 import dev.quizapp.ui.screens.multiplayer.MultiplayerResultScreen
@@ -67,8 +73,14 @@ fun AppNavHost(
     val currentRoute = navBackStackEntry?.destination?.route
 
     val showBottomBar = currentRoute in screensWithBottomNav
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    ShowUserMessages(singleplayerViewModel.messages)
+    ShowUserMessages(multiplayerViewModel.messages)
+    ShowUserMessages(questionManagementViewModel.messages)
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
@@ -90,70 +102,72 @@ fun AppNavHost(
             }
         }
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = Screen.Home.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            composable(Screen.Home.route) {
-                HomeScreen(
-                    navController = navController,
-                    isDarkTheme = isDarkTheme,
-                    onDarkThemeChange = onDarkThemeChange
-                )
-            }
-            composable(Screen.SingleplayerSetup.route) {
-                SingleplayerSetupScreen(navController = navController, viewModel = singleplayerViewModel)
-            }
-            composable(Screen.SingleplayerGame.route) {
-                GameScreen(
-                    navController = navController,
-                    viewModel = singleplayerViewModel,
-                    gameRoute = Screen.SingleplayerGame.route,
-                    resultRoute = Screen.SingleplayerResult.route
-                )
-            }
-            composable(Screen.SingleplayerResult.route) {
-                SingleplayerResultScreen(navController = navController, viewModel = singleplayerViewModel)
-            }
-            composable(Screen.Multiplayer.route) {
-                MultiplayerSetupScreen(navController = navController, viewModel = multiplayerViewModel)
-            }
-            composable(Screen.MultiplayerGame.route) {
-                GameScreen(
-                    navController = navController,
-                    viewModel = multiplayerViewModel,
-                    gameRoute = Screen.MultiplayerGame.route,
-                    resultRoute = Screen.MultiplayerResult.route
-                )
-            }
-            composable(Screen.MultiplayerResult.route) {
-                MultiplayerResultScreen(navController = navController, viewModel = multiplayerViewModel)
-            }
-            composable(Screen.QuestionManagement.route) {
-                QuestionManagementScreen(navController = navController, viewModel = questionManagementViewModel)
-            }
-            composable(
-                route = Screen.QuestionDetail.route,
-                arguments = listOf(navArgument("questionId") { type = NavType.IntType })
-            ) { backStackEntry ->
-                QuestionDetailScreen(
-                    navController = navController,
-                    questionId = backStackEntry.arguments?.getInt("questionId") ?: -1,
-                    viewModel = questionManagementViewModel
-                )
-            }
-            composable(Screen.Scoreboard.route) {
-                ScoreboardScreen(navController = navController)
-            }
-            composable(
-                route = Screen.ScoreDetail.route,
-                arguments = listOf(navArgument("scoreId") { type = NavType.IntType })
-            ) { backStackEntry ->
-                ScoreDetailScreen(
-                    navController = navController,
-                    scoreId = backStackEntry.arguments?.getInt("scoreId") ?: 0
-                )
+        CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+            NavHost(
+                navController = navController,
+                startDestination = Screen.Home.route,
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                composable(Screen.Home.route) {
+                    HomeScreen(
+                        navController = navController,
+                        isDarkTheme = isDarkTheme,
+                        onDarkThemeChange = onDarkThemeChange
+                    )
+                }
+                composable(Screen.SingleplayerSetup.route) {
+                    SingleplayerSetupScreen(navController = navController, viewModel = singleplayerViewModel)
+                }
+                composable(Screen.SingleplayerGame.route) {
+                    GameScreen(
+                        navController = navController,
+                        viewModel = singleplayerViewModel,
+                        gameRoute = Screen.SingleplayerGame.route,
+                        resultRoute = Screen.SingleplayerResult.route
+                    )
+                }
+                composable(Screen.SingleplayerResult.route) {
+                    SingleplayerResultScreen(navController = navController, viewModel = singleplayerViewModel)
+                }
+                composable(Screen.Multiplayer.route) {
+                    MultiplayerSetupScreen(navController = navController, viewModel = multiplayerViewModel)
+                }
+                composable(Screen.MultiplayerGame.route) {
+                    GameScreen(
+                        navController = navController,
+                        viewModel = multiplayerViewModel,
+                        gameRoute = Screen.MultiplayerGame.route,
+                        resultRoute = Screen.MultiplayerResult.route
+                    )
+                }
+                composable(Screen.MultiplayerResult.route) {
+                    MultiplayerResultScreen(navController = navController, viewModel = multiplayerViewModel)
+                }
+                composable(Screen.QuestionManagement.route) {
+                    QuestionManagementScreen(navController = navController, viewModel = questionManagementViewModel)
+                }
+                composable(
+                    route = Screen.QuestionDetail.route,
+                    arguments = listOf(navArgument("questionId") { type = NavType.IntType })
+                ) { backStackEntry ->
+                    QuestionDetailScreen(
+                        navController = navController,
+                        questionId = backStackEntry.arguments?.getInt("questionId") ?: -1,
+                        viewModel = questionManagementViewModel
+                    )
+                }
+                composable(Screen.Scoreboard.route) {
+                    ScoreboardScreen(navController = navController)
+                }
+                composable(
+                    route = Screen.ScoreDetail.route,
+                    arguments = listOf(navArgument("scoreId") { type = NavType.IntType })
+                ) { backStackEntry ->
+                    ScoreDetailScreen(
+                        navController = navController,
+                        scoreId = backStackEntry.arguments?.getInt("scoreId") ?: 0
+                    )
+                }
             }
         }
     }

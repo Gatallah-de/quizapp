@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.quizapp.R
 import dev.quizapp.data.local.database.DatabaseProvider
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.data.repository.CategoryRepository
@@ -18,9 +19,11 @@ import dev.quizapp.utils.filterBy
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -85,13 +88,18 @@ class GameViewModel(
     }
 
     private val _uiState = MutableStateFlow(GameUiState())
+
+    private val userMessages = UserMessages()
+
+    /** One-shot error messages (string resource ids) for the user. */
+    val messages: Flow<Int> = userMessages.messages
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            categoryRepository.observeCategoryNames().collect { categories ->
-                _uiState.update { it.copy(categories = categories) }
-            }
+            categoryRepository.observeCategoryNames()
+                .catch { userMessages.report(it, R.string.error_load_questions) }
+                .collect { categories -> _uiState.update { it.copy(categories = categories) } }
         }
     }
 
@@ -106,7 +114,10 @@ class GameViewModel(
         // Clear the previous round right away: the game screen reacts to isFinished
         // before the new questions have loaded.
         _uiState.update { GameUiState(isLoading = true, categories = it.categories) }
-        viewModelScope.launch {
+        launchCatching(
+            userMessages, R.string.error_load_questions,
+            onError = { _uiState.update { it.copy(isLoading = false) } }
+        ) {
             val pool = questionRepository.getAllQuestions().filterBy(category, difficulty)
             val round = QuizRound.start(pool, playerNames, questionsPerPlayer)
             _uiState.update { it.copy(isLoading = false, noQuestionsFound = round == null, round = round) }
@@ -129,7 +140,7 @@ class GameViewModel(
         val next = round.next()
         _uiState.update { it.copy(round = next) }
         if (next.isFinished) {
-            viewModelScope.launch {
+            launchCatching(userMessages, R.string.error_save_result) {
                 val date = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()).format(Date())
                 scoreRepository.saveRound(next, mode, date)
             }

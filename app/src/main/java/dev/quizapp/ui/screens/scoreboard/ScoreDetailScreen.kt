@@ -42,6 +42,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import dev.quizapp.R
 import dev.quizapp.data.local.entity.GameResultEntity
+import dev.quizapp.ui.components.ShowUserMessages
 import dev.quizapp.ui.theme.LocalFeedbackColors
 import dev.quizapp.viewmodel.ScoreDetailViewModel
 
@@ -54,6 +55,7 @@ fun ScoreDetailScreen(
 ) {
     LaunchedEffect(scoreId) { viewModel.loadResults(scoreId) }
     val state by viewModel.uiState.collectAsState()
+    ShowUserMessages(viewModel.messages)
 
     Scaffold(
         topBar = {

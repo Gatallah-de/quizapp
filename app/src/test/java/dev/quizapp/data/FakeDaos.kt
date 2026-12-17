@@ -125,3 +125,16 @@ class DelayedQuestionDao(
         return result
     }
 }
+
+/** A [QuestionDao] whose every read and write fails, like a broken database. */
+class FailingQuestionDao(private val delegate: QuestionDao = FakeQuestionDao()) : QuestionDao by delegate {
+    override suspend fun getAllQuestions(): List<QuestionEntity> = throw IllegalStateException("disk I/O error")
+    override suspend fun insertQuestion(question: QuestionEntity) = throw IllegalStateException("disk I/O error")
+    override suspend fun updateQuestion(question: QuestionEntity) = throw IllegalStateException("disk I/O error")
+}
+
+/** A [ScoreDao] whose writes fail, like a full or read-only database. */
+class FailingScoreDao(private val delegate: FakeScoreDao = FakeScoreDao()) : ScoreDao by delegate {
+    override suspend fun insertScore(score: ScoreEntity): Long = throw IllegalStateException("database is full")
+    override suspend fun deleteScoreById(id: Int) = throw IllegalStateException("database is full")
+}

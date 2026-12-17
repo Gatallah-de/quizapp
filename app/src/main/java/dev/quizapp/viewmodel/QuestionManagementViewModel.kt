@@ -6,15 +6,18 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.quizapp.R
 import dev.quizapp.data.local.database.DatabaseProvider
 import dev.quizapp.data.local.entity.QuestionEntity
 import dev.quizapp.data.repository.CategoryRepository
 import dev.quizapp.data.repository.QuestionRepository
 import dev.quizapp.domain.Difficulty
 import dev.quizapp.utils.filterBy
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -70,16 +73,26 @@ class QuestionManagementViewModel(
     }
 
     private val _uiState = MutableStateFlow(QuestionManagementUiState())
+
+    private val userMessages = UserMessages()
+
+    /** One-shot error messages (string resource ids) for the user. */
+    val messages: Flow<Int> = userMessages.messages
     val uiState: StateFlow<QuestionManagementUiState> = _uiState.asStateFlow()
 
     init {
         viewModelScope.launch {
-            categoryRepository.observeCategoryNames().collect { categories ->
-                _uiState.update { it.copy(categories = categories) }
-            }
+            categoryRepository.observeCategoryNames()
+                .catch { userMessages.report(it, R.string.error_load_questions) }
+                .collect { categories -> _uiState.update { it.copy(categories = categories) } }
         }
         viewModelScope.launch {
-            questionRepository.observeAllQuestions().collect { questions ->
+            questionRepository.observeAllQuestions()
+                .catch {
+                    userMessages.report(it, R.string.error_load_questions)
+                    _uiState.update { state -> state.copy(isLoading = false) }
+                }
+                .collect { questions ->
                 _uiState.update { state ->
                     state.copy(
                         isLoading = false,
@@ -129,7 +142,7 @@ class QuestionManagementViewModel(
 
     /** Deletes [question]; the list updates through the observed questions. */
     fun deleteQuestion(question: QuestionEntity) {
-        viewModelScope.launch { questionRepository.deleteQuestion(question) }
+        launchCatching(userMessages, R.string.error_delete) { questionRepository.deleteQuestion(question) }
     }
 
     /**
@@ -137,7 +150,7 @@ class QuestionManagementViewModel(
      * first created, so the list stays empty until the user restores it.
      */
     fun deleteAllQuestions() {
-        viewModelScope.launch { questionRepository.deleteAllQuestions() }
+        launchCatching(userMessages, R.string.error_delete) { questionRepository.deleteAllQuestions() }
     }
 
     /**
@@ -146,7 +159,7 @@ class QuestionManagementViewModel(
      * the user added themselves.
      */
     fun restoreInitialQuestions() {
-        viewModelScope.launch { questionRepository.restoreSeedQuestions() }
+        launchCatching(userMessages, R.string.error_restore_questions) { questionRepository.restoreSeedQuestions() }
     }
 
     /**
@@ -154,7 +167,7 @@ class QuestionManagementViewModel(
      * persisted id (`0` means "new").
      */
     fun saveQuestion(question: QuestionEntity) {
-        viewModelScope.launch {
+        launchCatching(userMessages, R.string.error_save_question) {
             if (question.id == 0) questionRepository.insertQuestion(question)
             else questionRepository.updateQuestion(question)
         }

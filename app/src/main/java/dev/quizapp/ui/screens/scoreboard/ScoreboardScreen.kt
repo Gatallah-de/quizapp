@@ -49,6 +49,7 @@ import dev.quizapp.R
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.domain.GameMode
 import dev.quizapp.ui.components.ConfirmDialog
+import dev.quizapp.ui.components.ShowUserMessages
 import dev.quizapp.ui.labelRes
 import dev.quizapp.ui.navigation.Screen
 import dev.quizapp.viewmodel.ScoreboardViewModel
@@ -60,6 +61,7 @@ fun ScoreboardScreen(
     viewModel: ScoreboardViewModel = viewModel(factory = ScoreboardViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsState()
+    ShowUserMessages(viewModel.messages)
     var showDeleteAllDialog by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
 

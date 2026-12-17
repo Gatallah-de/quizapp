@@ -68,6 +68,13 @@
     <string name="detail_empty">Keine Detaildaten für dieses Spiel.</string>
     <string name="detail_your_answer">Deine Antwort: %1$s</string>
     <string name="detail_correct_answer">Richtige Antwort: %1$s</string>
+    <string name="error_load_questions">Fragen konnten nicht geladen werden.</string>
+    <string name="error_save_question">Die Frage konnte nicht gespeichert werden.</string>
+    <string name="error_restore_questions">Die initialen Fragen konnten nicht wiederhergestellt werden.</string>
+    <string name="error_delete">Löschen fehlgeschlagen.</string>
+    <string name="error_save_result">Das Ergebnis konnte nicht gespeichert werden.</string>
+    <string name="error_load_scores">Die Ergebnisse konnten nicht geladen werden.</string>
+    <string name="error_load_details">Die Details konnten nicht geladen werden.</string>
     <plurals name="questions_count">
         <item quantity="one">%1$d Frage</item>
         <item quantity="other">%1$d Fragen</item>

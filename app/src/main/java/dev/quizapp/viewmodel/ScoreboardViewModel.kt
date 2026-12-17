@@ -6,14 +6,17 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.quizapp.R
 import dev.quizapp.data.local.database.DatabaseProvider
 import dev.quizapp.data.local.entity.ScoreEntity
 import dev.quizapp.data.repository.ScoreRepository
 import dev.quizapp.domain.GameMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -54,6 +57,11 @@ class ScoreboardViewModel(
     }
 
     private val _uiState = MutableStateFlow(ScoreboardUiState())
+
+    private val userMessages = UserMessages()
+
+    /** One-shot error messages (string resource ids) for the user. */
+    val messages: Flow<Int> = userMessages.messages
     val uiState: StateFlow<ScoreboardUiState> = _uiState.asStateFlow()
 
     private val selectedMode = MutableStateFlow<GameMode?>(null)
@@ -62,6 +70,10 @@ class ScoreboardViewModel(
         viewModelScope.launch {
             selectedMode
                 .flatMapLatest { mode -> scoreRepository.observeScores(mode) }
+                .catch {
+                    userMessages.report(it, R.string.error_load_scores)
+                    _uiState.update { state -> state.copy(isLoading = false) }
+                }
                 .collect { scores -> _uiState.update { it.copy(isLoading = false, scores = scores) } }
         }
     }
@@ -78,11 +90,11 @@ class ScoreboardViewModel(
 
     /** Deletes a single [score]; the list updates through the observed scores. */
     fun deleteScore(score: ScoreEntity) {
-        viewModelScope.launch { scoreRepository.deleteScoreById(score.id) }
+        launchCatching(userMessages, R.string.error_delete) { scoreRepository.deleteScoreById(score.id) }
     }
 
     /** Deletes every stored score; the list updates through the observed scores. */
     fun deleteAllScores() {
-        viewModelScope.launch { scoreRepository.deleteAllScores() }
+        launchCatching(userMessages, R.string.error_delete) { scoreRepository.deleteAllScores() }
     }
 }

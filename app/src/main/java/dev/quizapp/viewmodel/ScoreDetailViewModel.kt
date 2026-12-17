@@ -6,10 +6,12 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import dev.quizapp.R
 import dev.quizapp.data.local.database.DatabaseProvider
 import dev.quizapp.data.local.entity.GameResultEntity
 import dev.quizapp.data.repository.GameResultRepository
 import dev.quizapp.data.repository.ScoreRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,14 +51,22 @@ class ScoreDetailViewModel(
     }
 
     private val _uiState = MutableStateFlow(ScoreDetailUiState())
+
+    private val userMessages = UserMessages()
+
+    /** One-shot error messages (string resource ids) for the user. */
+    val messages: Flow<Int> = userMessages.messages
     val uiState: StateFlow<ScoreDetailUiState> = _uiState.asStateFlow()
 
     /**
      * Loads the score with the given [scoreId] (for the player's name) and its per-question results.
      */
     fun loadResults(scoreId: Int) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+        _uiState.update { it.copy(isLoading = true) }
+        launchCatching(
+            userMessages, R.string.error_load_details,
+            onError = { _uiState.update { it.copy(isLoading = false) } }
+        ) {
             val playerName = scoreRepository.getScoreById(scoreId)?.playerName.orEmpty()
             val results = gameResultRepository.getResultsByScoreId(scoreId)
             _uiState.update { it.copy(isLoading = false, playerName = playerName, results = results) }
