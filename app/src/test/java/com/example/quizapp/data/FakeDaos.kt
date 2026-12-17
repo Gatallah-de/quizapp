@@ -131,3 +131,19 @@ class FakeGameResultDao : GameResultDao {
         results.removeAll { it.scoreId == scoreId }
     }
 }
+
+/**
+ * Wraps a [QuestionDao] so that reads suspend for [latencyMs], like real Room
+ * queries that complete on a background executor. Lets tests observe the UI
+ * state while a load is still in flight.
+ */
+class DelayedQuestionDao(
+    private val delegate: QuestionDao,
+    private val latencyMs: Long = 100
+) : QuestionDao by delegate {
+    override suspend fun getAllQuestions(): List<QuestionEntity> {
+        val result = delegate.getAllQuestions()
+        kotlinx.coroutines.delay(latencyMs)
+        return result
+    }
+}

@@ -127,7 +127,9 @@ class MultiplayerViewModel(
      * [MultiplayerUiState.noQuestionsFound] is set instead of starting the game.
      */
     fun startGame(playerNames: List<String>, category: String, difficulty: String, questionsPerPlayer: Int) {
-        _uiState.update { it.copy(isLoading = true, noQuestionsFound = false) }
+        // Clear the previous round right away: the game screen reacts to isFinished
+        // before the new questions have loaded.
+        _uiState.update { MultiplayerUiState(isLoading = true, categories = it.categories) }
         viewModelScope.launch {
             val all = questionRepository.ensureSeeded()
             val pool = all.filterBy(category, difficulty).ifEmpty { all }

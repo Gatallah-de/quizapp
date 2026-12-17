@@ -11,6 +11,8 @@ import com.example.quizapp.data.repository.GameResultRepository
 import com.example.quizapp.data.repository.QuestionRepository
 import com.example.quizapp.data.repository.ScoreRepository
 import com.example.quizapp.testQuestion
+import com.example.quizapp.data.DelayedQuestionDao
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -230,6 +232,35 @@ class MultiplayerViewModelTest {
         val unanswered = gameResultDao.getResultsByScoreId(bob.id).single()
         assertEquals("", unanswered.selectedAnswer)
         assertFalse(unanswered.isCorrect)
+    }
+
+    @Test
+    fun `startGame clears the previous round before the new questions have loaded`() = runTest {
+        seedQuestions()
+        val slowViewModel = MultiplayerViewModel(
+            QuestionRepository(DelayedQuestionDao(questionDao)),
+            ScoreRepository(scoreDao),
+            GameResultRepository(gameResultDao),
+            CategoryRepository(categoryDao)
+        )
+        slowViewModel.startGame(listOf("Alice", "Bob"), "Math", "Easy", 1)
+        advanceUntilIdle()
+        repeat(2) {
+            slowViewModel.selectAnswer("A")
+            slowViewModel.nextQuestion()
+        }
+        assertTrue(slowViewModel.uiState.value.isFinished)
+
+        // Back from the result screen skips reset(); a new round is started directly.
+        slowViewModel.startGame(listOf("Carol", "Dave"), "Math", "Easy", 1)
+
+        val loading = slowViewModel.uiState.value
+        assertTrue(loading.isLoading)
+        assertFalse(loading.isFinished)
+        assertTrue(loading.scores.isEmpty())
+
+        advanceUntilIdle()
+        assertEquals(listOf("Carol", "Dave"), slowViewModel.uiState.value.playerNames)
     }
 
     @Test

@@ -108,7 +108,9 @@ class SingleplayerViewModel(
      * is set instead of starting the game.
      */
     fun startGame(playerName: String, category: String, difficulty: String, questionCount: Int) {
-        _uiState.update { it.copy(isLoading = true, noQuestionsFound = false) }
+        // Clear the previous round right away: the game screen reacts to isFinished
+        // before the new questions have loaded.
+        _uiState.update { SingleplayerUiState(isLoading = true, categories = it.categories) }
         viewModelScope.launch {
             val all = questionRepository.ensureSeeded()
             val filtered = all.filterBy(category, difficulty).shuffled().take(questionCount)
