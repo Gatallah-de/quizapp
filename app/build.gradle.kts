@@ -101,3 +101,9 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
+
+// Export Room's schema JSON (committed under app/schemas) so schema changes can
+// be reviewed and real migrations written instead of a destructive fallback.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
