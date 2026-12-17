@@ -1,0 +1,125 @@
+package dev.quizapp.ui.screens.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import dev.quizapp.ui.navigation.Screen
+
+@Composable
+fun HomeScreen(
+    navController: NavController,
+    isDarkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        DarkThemeToggle(
+            isDarkTheme = isDarkTheme,
+            onDarkThemeChange = onDarkThemeChange,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 12.dp, end = 16.dp)
+        )
+        HomeContent(navController = navController)
+    }
+}
+
+@Composable
+private fun DarkThemeToggle(
+    isDarkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "Dark Mode",
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Switch(checked = isDarkTheme, onCheckedChange = onDarkThemeChange)
+    }
+}
+
+@Composable
+private fun HomeContent(navController: NavController) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = "Quiz App",
+            fontSize = 42.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Teste dein Wissen!",
+            fontSize = 16.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(56.dp))
+
+        Button(
+            onClick = { navController.navigate(Screen.SingleplayerSetup.route) },
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Text("Singleplayer", fontSize = 16.sp)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = { navController.navigate(Screen.Multiplayer.route) },
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Text("Multiplayer", fontSize = 16.sp)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = { navController.navigate(Screen.QuestionManagement.route) },
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Text("Fragen verwalten", fontSize = 16.sp)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = { navController.navigate(Screen.Scoreboard.route) },
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Text("Scoreboard", fontSize = 16.sp)
+        }
+    }
+}

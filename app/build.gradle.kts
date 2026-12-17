@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.quizapp"
+    namespace = "dev.quizapp"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.example.quizapp"
+        applicationId = "dev.quizapp"
         minSdk = 29
         targetSdk = 35
         versionCode = 1
