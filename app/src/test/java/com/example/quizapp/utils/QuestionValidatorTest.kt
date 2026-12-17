@@ -23,4 +23,17 @@ class QuestionValidatorTest {
         val errors = QuestionValidator.validate("Question?", "A", "", "C", "D")
         assertEquals(setOf("optionB"), errors.keys)
     }
+
+    @Test
+    fun `duplicate option is reported on the later field`() {
+        val errors = QuestionValidator.validate("Question?", "Berlin", "Paris", " berlin ", "Rome")
+        assertEquals(setOf("optionC"), errors.keys)
+    }
+
+    @Test
+    fun `blank options are not reported as duplicates of each other`() {
+        val errors = QuestionValidator.validate("Question?", "A", "", "", "D")
+        assertEquals("Pflichtfeld", errors["optionB"])
+        assertEquals("Pflichtfeld", errors["optionC"])
+    }
 }
