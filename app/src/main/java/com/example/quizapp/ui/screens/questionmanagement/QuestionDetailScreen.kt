@@ -39,6 +39,7 @@ import androidx.navigation.NavController
 import com.example.quizapp.data.local.entity.QuestionEntity
 import com.example.quizapp.utils.QuestionValidator
 import com.example.quizapp.utils.QuizOptions
+import com.example.quizapp.utils.correctAnswerKey
 import com.example.quizapp.viewmodel.QuestionManagementViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,7 +58,7 @@ fun QuestionDetailScreen(
     var optionB by remember { mutableStateOf(existing?.optionB ?: "") }
     var optionC by remember { mutableStateOf(existing?.optionC ?: "") }
     var optionD by remember { mutableStateOf(existing?.optionD ?: "") }
-    var correctAnswer by remember { mutableStateOf(existing?.correctAnswer ?: "A") }
+    var correctAnswer by remember { mutableStateOf(existing?.correctAnswerKey() ?: "A") }
     var category by remember(categories) { mutableStateOf(existing?.category ?: categories.firstOrNull().orEmpty()) }
     var difficulty by remember { mutableStateOf(existing?.difficulty ?: QuizOptions.difficulties.first()) }
 

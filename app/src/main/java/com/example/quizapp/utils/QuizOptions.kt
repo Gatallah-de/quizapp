@@ -15,6 +15,18 @@ object QuizOptions {
 }
 
 /**
+ * Returns the option key ("A"-"D") whose text equals this question's
+ * stored [QuestionEntity.correctAnswer], or `"A"` if none matches.
+ *
+ * The database stores the correct answer as text, while the edit form
+ * selects it by key, so this is needed to pre-select the right radio button.
+ */
+fun QuestionEntity.correctAnswerKey(): String =
+    listOf("A" to optionA, "B" to optionB, "C" to optionC, "D" to optionD)
+        .firstOrNull { (_, text) -> text == correctAnswer }
+        ?.first ?: "A"
+
+/**
  * Filters this list of questions by [category] and [difficulty] (each
  * matching everything when set to [QuizOptions.FILTER_ALL]), and optionally
  * by a case-insensitive substring [query] against the question text.
