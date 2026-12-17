@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -40,7 +40,7 @@ import com.example.quizapp.viewmodel.SingleplayerViewModel
 private val bottomNavItems = listOf(
     Triple(Screen.Home.route, "Home", Icons.Default.Home),
     Triple(Screen.Scoreboard.route, "Scoreboard", Icons.Default.Star),
-    Triple(Screen.QuestionManagement.route, "Fragen", Icons.Default.List)
+    Triple(Screen.QuestionManagement.route, "Fragen", Icons.AutoMirrored.Filled.List)
 )
 
 private val screensWithBottomNav = setOf(
